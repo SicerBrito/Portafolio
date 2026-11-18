@@ -1,0 +1,170 @@
+<section class="portada" aria-labelledby="titulo-servicios">
+  <div class="wrap portada-reticula">
+    <div class="portada-texto">
+      <div class="antetitulo">
+        <span class="label">Servicios</span>
+        <span class="label">Proyectos por precio cerrado</span>
+      </div>
+      <h1 id="titulo-servicios">
+        Conecto tu software con la <mark>DIAN</mark>, tus <mark>pagos</mark> y
+        <mark>WhatsApp</mark>.
+      </h1>
+      <p class="bajada">
+        Integraciones para empresas y casas de software, hechas por alguien que ya las construyó y
+        las opera en producción: facturación electrónica con Siigo, pagos con Wompi, la API oficial
+        de WhatsApp e IA para tus documentos.
+      </p>
+      <div class="acciones">
+        <a class="btn btn-primario" routerLink="/servicios" fragment="contacto">Cuéntame tu caso</a>
+        <a class="btn" routerLink="/servicios" fragment="proceso">Cómo trabajo</a>
+      </div>
+    </div>
+
+    <figure class="diagrama">
+      <svg
+        viewBox="0 0 440 340"
+        role="img"
+        aria-labelledby="diagrama-titulo"
+      >
+        <title id="diagrama-titulo">
+          Tu sistema conectado con la DIAN vía Siigo, con pagos Wompi, con WhatsApp y con IA.
+        </title>
+        @for (n of nodos; track n.id) {
+          <path class="conducto" [attr.d]="n.trazo" />
+          <path class="flujo" [attr.d]="n.trazo" [style.animation-delay.ms]="$index * -300" />
+        }
+        <rect class="nodo-origen" x="1" y="140" width="148" height="60" />
+        <text class="texto-origen" x="75" y="176" text-anchor="middle">Tu sistema</text>
+        @for (n of nodos; track n.id) {
+          <rect class="nodo" x="290" [attr.y]="n.y" width="149" height="44" />
+          <text class="texto-nodo" x="364" [attr.y]="n.texto" text-anchor="middle">
+            {{ n.etiqueta }}
+          </text>
+        }
+      </svg>
+      <figcaption class="label">Lo mismo que hoy corre en producción, conectado a tu sistema</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="servicios" aria-labelledby="titulo-que-hago">
+  <div class="wrap">
+    <div class="cabeza-seccion">
+      <span class="label">Qué hago</span>
+      <h2 id="titulo-que-hago" class="titulo-seccion">Cuatro integraciones, todas probadas</h2>
+      <p class="texto-seccion">
+        No vendo horas. Cada proyecto tiene alcance, plazo y precio antes de empezar, y sale de algo
+        que ya funciona todos los días en empresas reales.
+      </p>
+    </div>
+
+    <ul class="lista-servicios">
+      @for (s of servicios; track s.id) {
+        <li class="servicio" [id]="s.id">
+          <div class="servicio-cabeza">
+            <span class="label destino">{{ s.destino }}</span>
+            <h3>{{ s.nombre }}</h3>
+            <p class="problema">{{ s.problema }}</p>
+          </div>
+          <div class="servicio-entrega">
+            <span class="label">Lo que recibes</span>
+            <ul class="entregables">
+              @for (e of s.entregables; track e) {
+                <li>{{ e }}</li>
+              }
+            </ul>
+            @if (s.nota) {
+              <p class="nota">{{ s.nota }}</p>
+            }
+          </div>
+          <dl class="servicio-ficha">
+            <div>
+              <dt class="label">Plazo típico</dt>
+              <dd class="plazo">{{ s.plazo }}</dd>
+            </div>
+            <div>
+              <dt class="label">Ya lo hago en producción</dt>
+              <dd>
+                <p>{{ s.prueba.texto }}</p>
+                <a class="enlace-caso" [routerLink]="s.prueba.enlace">{{ s.prueba.etiqueta }} →</a>
+              </dd>
+            </div>
+          </dl>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="para-quien" aria-labelledby="titulo-para-quien">
+  <div class="wrap">
+    <div class="cabeza-seccion">
+      <span class="label">Para quién</span>
+      <h2 id="titulo-para-quien" class="titulo-seccion">Si te suena alguno de estos casos</h2>
+    </div>
+    <ul class="rejilla-quien">
+      @for (q of paraQuien; track q.titulo) {
+        <li>
+          <h3>{{ q.titulo }}</h3>
+          <p>{{ q.texto }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="proceso" id="proceso" aria-labelledby="titulo-proceso">
+  <div class="wrap">
+    <div class="cabeza-seccion">
+      <span class="label">Cómo trabajo</span>
+      <h2 id="titulo-proceso" class="titulo-seccion">Del primer mensaje a producción</h2>
+      <p class="texto-seccion">
+        El mismo método con el que trabajo a diario: primero un plan escrito y aprobado, después el
+        código.
+      </p>
+    </div>
+    <ol class="pasos">
+      @for (p of proceso; track p.titulo) {
+        <li>
+          <h3>{{ p.titulo }}</h3>
+          <p>{{ p.texto }}</p>
+        </li>
+      }
+    </ol>
+
+    <dl class="condiciones">
+      @for (c of condiciones; track c.termino) {
+        <div>
+          <dt>{{ c.termino }}</dt>
+          <dd>{{ c.texto }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+</section>
+
+<section class="contacto" id="contacto" aria-labelledby="titulo-contacto-servicios">
+  <div class="wrap contacto-cuerpo">
+    <span class="label">Contacto</span>
+    <h2 id="titulo-contacto-servicios" class="titulo-seccion">Cuéntame tu caso</h2>
+    <p class="texto-contacto">
+      Escríbeme con estas cuatro cosas y te respondo en menos de un día hábil con una propuesta de
+      llamada.
+    </p>
+    <ol class="datos-contacto">
+      @for (d of datosContacto; track d) {
+        <li>{{ d }}</li>
+      }
+    </ol>
+    <div class="fila-correo">
+      <span class="correo" #correo>{{ perfil.correo }}</span>
+      <button class="btn" type="button" (click)="copiarCorreo()">Copiar correo</button>
+      <a class="btn" [href]="'mailto:' + perfil.correo + '?subject=' + asunto">Escribir correo</a>
+    </div>
+    <p class="label estado-copia" aria-live="polite">{{ estadoCopia() }}</p>
+    <div class="enlaces">
+      <a class="btn" [href]="perfil.linkedin" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn" routerLink="/" fragment="proyectos">Ver todos los proyectos</a>
+    </div>
+  </div>
+</section>

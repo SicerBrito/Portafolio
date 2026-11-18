@@ -10,6 +10,10 @@ export const routes: Routes = [
     title: 'Sicer Brito · Desarrollador Full Stack .NET y Angular',
   },
   {
+    path: 'servicios',
+    loadComponent: () => import('./servicios/servicios').then((m) => m.Servicios),
+  },
+  {
     path: 'proyectos/ahdo',
     loadComponent: () => import('./mundos/ahdo/ahdo').then((m) => m.MundoAhdo),
   },

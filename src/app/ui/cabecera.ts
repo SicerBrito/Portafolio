@@ -15,6 +15,7 @@ import { PROYECTOS } from '../contenido/proyectos';
         }
         <nav class="nav" aria-label="Secciones">
           <a routerLink="/" fragment="proyectos">Proyectos</a>
+          <a routerLink="/servicios">Servicios</a>
           <a routerLink="/" fragment="metodo">Cómo trabajo</a>
           <a routerLink="/" fragment="trayectoria">Trayectoria</a>
           <a class="nav-cta" routerLink="/" fragment="contacto">Contacto</a>

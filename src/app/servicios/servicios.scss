@@ -1,0 +1,490 @@
+/* Servicios: la casa (negro y morados), con el diagrama de conexiones como pieza protagonista.
+   Comparte el lenguaje de la portada: títulos condensados en mayúsculas, retícula de 12
+   columnas visible en la portada y filas con regla gruesa arriba. */
+
+.cabeza-seccion {
+  display: grid;
+  gap: 14px;
+  margin-bottom: clamp(28px, 4vw, 48px);
+  max-width: 880px;
+}
+
+.texto-seccion {
+  color: var(--ink-2);
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  max-width: 62ch;
+}
+
+/* ---------- Portada ---------- */
+
+.portada {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(50% 60% at 85% 45%, rgba(91, 63, 192, 0.26), transparent 70%),
+    radial-gradient(40% 50% at 5% 100%, rgba(38, 25, 69, 0.7), transparent 70%), var(--bg);
+}
+
+.portada-reticula {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding-block: clamp(32px, 5vw, 72px) clamp(48px, 6vw, 88px);
+  background-image: linear-gradient(to right, var(--line-soft) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+  background-clip: content-box;
+  background-origin: content-box;
+
+  @media (min-width: 960px) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+  }
+}
+
+.portada-texto {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.antetitulo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+
+  .label + .label::before {
+    content: '/';
+    color: var(--signal-text);
+    margin-right: 14px;
+  }
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.4rem, 1.2rem + 4.2vw, 5.25rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+
+  mark {
+    color: inherit;
+    background: linear-gradient(var(--signal), var(--signal)) left bottom / 100% 0.14em no-repeat;
+  }
+}
+
+.bajada {
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 58ch;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* El diagrama: conductos fijos y, encima, un trazo punteado que avanza como si llevara datos.
+   Con movimiento reducido la regla global corta la animación y queda el trazo quieto. */
+.diagrama {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  width: min(100%, 520px);
+  justify-self: center;
+
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  figcaption {
+    text-align: center;
+  }
+}
+
+.conducto {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 6;
+}
+
+.flujo {
+  fill: none;
+  stroke: var(--morado-5);
+  stroke-width: 2;
+  stroke-dasharray: 4 12;
+  animation: fluir 1.4s linear infinite;
+}
+
+@keyframes fluir {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.nodo-origen {
+  fill: var(--signal);
+}
+
+.texto-origen {
+  fill: var(--on-signal);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nodo {
+  fill: var(--surface-2);
+  stroke: var(--morado-3);
+  stroke-width: 1.5;
+}
+
+.texto-nodo {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Qué hago ---------- */
+
+.servicios {
+  padding-block: clamp(56px, 7vw, 104px);
+}
+
+.lista-servicios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+
+/* Tres columnas con nombre: qué problema resuelve, qué recibes y la ficha con plazo y prueba. */
+.servicio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'cabeza'
+    'entrega'
+    'ficha';
+  gap: 22px;
+  padding-block: clamp(28px, 4vw, 44px);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--cabecera) + 16px);
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+    grid-template-areas: 'cabeza entrega ficha';
+    gap: 36px;
+  }
+}
+
+.servicio-cabeza {
+  grid-area: cabeza;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--fs-h3);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+}
+
+.destino {
+  color: var(--signal-text);
+}
+
+.problema {
+  color: var(--ink-2);
+  max-width: 44ch;
+}
+
+.servicio-entrega {
+  grid-area: entrega;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.entregables {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+
+  li {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+
+    /* El mismo cuadro de la marca, como viñeta. */
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background: var(--signal);
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.nota {
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+}
+
+.servicio-ficha {
+  grid-area: ficha;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  padding: 18px 20px;
+  background: var(--surface);
+  border-left: 3px solid var(--morado-3);
+  min-width: 0;
+
+  div {
+    display: grid;
+    gap: 4px;
+  }
+
+  dd {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+  }
+}
+
+.servicio-ficha .plazo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.enlace-caso {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--signal-text);
+  text-decoration: none;
+  padding-block: 6px;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+/* ---------- Para quién ---------- */
+
+.para-quien {
+  padding-block: 0 clamp(56px, 7vw, 104px);
+}
+
+.rejilla-quien {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 28px;
+
+  li {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding-top: 18px;
+    border-top: 1px solid var(--morado-3);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  p {
+    color: var(--ink-2);
+    max-width: 40ch;
+  }
+}
+
+/* ---------- Proceso y condiciones ---------- */
+
+.proceso {
+  background: var(--surface);
+  border-block: 1px solid var(--line);
+  padding-block: clamp(56px, 7vw, 104px);
+  scroll-margin-top: var(--cabecera);
+}
+
+.pasos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  border-top: 2px solid var(--ink);
+  counter-reset: paso;
+
+  li {
+    counter-increment: paso;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding: 20px 18px 24px 0;
+    min-width: 0;
+
+    &::before {
+      content: counter(paso, decimal-leading-zero);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 2.5rem;
+      line-height: 1;
+      color: var(--signal-text);
+    }
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.375rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  p {
+    color: var(--ink-2);
+    max-width: 30ch;
+  }
+}
+
+.condiciones {
+  margin: clamp(36px, 5vw, 56px) 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0 40px;
+
+  div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--signal-text);
+    padding-top: 2px;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+}
+
+/* ---------- Contacto ---------- */
+
+.contacto {
+  background:
+    radial-gradient(70% 90% at 90% 10%, var(--morado-4), transparent 65%),
+    linear-gradient(135deg, var(--morado-1) 0%, var(--morado-2) 55%, var(--morado-3) 100%);
+  color: var(--on-signal);
+  scroll-margin-top: var(--cabecera);
+
+  .label {
+    color: var(--on-signal);
+    opacity: 0.8;
+  }
+
+  .btn {
+    border-color: var(--on-signal);
+    color: var(--on-signal);
+
+    &:hover {
+      background: var(--on-signal);
+      color: var(--signal);
+    }
+  }
+
+  :focus-visible {
+    outline-color: var(--on-signal);
+  }
+}
+
+.contacto-cuerpo {
+  display: grid;
+  gap: 24px;
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+.texto-contacto {
+  max-width: 58ch;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+}
+
+.datos-contacto {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 6px;
+  max-width: 58ch;
+
+  li::marker {
+    font-family: var(--font-mono);
+  }
+}
+
+.fila-correo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.correo {
+  font-family: var(--font-mono);
+  font-size: clamp(1.125rem, 0.9rem + 1.2vw, 1.75rem);
+  user-select: all;
+  word-break: break-all;
+  border-bottom: 2px solid var(--on-signal);
+  padding-bottom: 2px;
+}
+
+.estado-copia {
+  min-height: 1.5em;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
