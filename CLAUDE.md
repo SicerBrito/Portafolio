@@ -1,5 +1,7 @@
 You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
 
+Especificaciones: `../PLAN-<tema>.md` (junto a `../PLAN-portafolio.md`), escritas y seguidas con la skill `spec`.
+
 ## TypeScript Best Practices
 
 - Use strict type checking
