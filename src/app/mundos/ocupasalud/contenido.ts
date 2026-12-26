@@ -215,27 +215,27 @@ export const PIEZAS_CREADAS = [
 // ---------------------------------------------------------------- lo que falta
 
 /** Lo que construí en la versión 2.0, dicho por lo que cambia en la sede (git, oct–dic 2026). */
-export const VERSION_2: { icono: 'recepcion' | 'consultorios' | 'certificados' | 'facturacion'; titulo: string; antes: string; ahora: string }[] = [
+export const VERSION_2: { trazo: string; titulo: string; antes: string; ahora: string }[] = [
   {
-    icono: 'recepcion',
+    trazo: 'M7 3h10v18H7zM10.5 18h3M9.8 9.5l1.7 1.7 3-3.2',
     titulo: 'El paciente llega con sus datos',
     antes: 'Recepción digitaba cada dato con la fila esperando.',
     ahora: 'El paciente llena un formulario por WhatsApp, con foto y firma, y recepción lo trae con su documento.',
   },
   {
-    icono: 'consultorios',
+    trazo: 'M4 10v4h3l7 4V6l-7 4zM17 9.5a3.5 3.5 0 0 1 0 5M19.5 7a7 7 0 0 1 0 10',
     titulo: 'Un solo lugar para llamar',
     antes: 'El turno se llamaba en un sistema y el examen se registraba en otro.',
     ahora: 'Recepción y consultorios llaman, postergan y cierran turnos desde la misma pantalla donde atienden.',
   },
   {
-    icono: 'certificados',
+    trazo: 'M3 20V8h6v12M15 20V4h6v16M2 20h20M10.5 12h3M12 10.5l1.5 1.5-1.5 1.5',
     titulo: 'Cambiar de sede sin empezar de nuevo',
     antes: 'Quien terminaba sus exámenes en otra sede volvía a hacer fila en recepción.',
     ahora: 'El sistema le saca el turno en la otra sede y se lo manda por WhatsApp. Al llamarlo, marca su llegada.',
   },
   {
-    icono: 'facturacion',
+    trazo: 'M3 6h18v12H3zM3 7l9 6.5L21 7',
     titulo: 'El correo se lee solo',
     antes: 'Alguien abría cada PDF de una IPS externa y copiaba los resultados.',
     ahora: 'Un lector revisa el buzón, la IA extrae los datos y lo que no se puede asignar queda para revisión de una persona.',

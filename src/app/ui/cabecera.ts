@@ -130,7 +130,7 @@ const TEXTOS = {
     }
     .nav .nav-cta {
       color: var(--on-signal);
-      background: var(--signal);
+      background: var(--signal-fondo, var(--signal));
       padding: 10px 14px;
     }
     .nav .nav-cta:hover {

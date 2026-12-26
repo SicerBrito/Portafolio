@@ -92,6 +92,8 @@ export class MapaEcosistema {
               alPasar: (id) => this.pasando.set(id),
               alElegir: (id) => void this.entrar(id),
             });
+            await this.escena.lista;
+            if (!vivo) return;
             this.activo.set(true);
             const tema = matchMedia('(prefers-color-scheme: dark)');
             const refrescar = () => this.escena?.refrescarColores();

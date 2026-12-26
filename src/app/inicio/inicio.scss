@@ -403,7 +403,7 @@ h1 {
   transition: background-color 200ms var(--ease-out);
 
   @media (min-width: 900px) {
-    grid-template-columns: 6px minmax(0, 3fr) minmax(0, 5fr) auto 28px;
+    grid-template-columns: 6px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3.4fr) 28px;
     grid-template-areas: 'barra nombre resumen sello flecha';
     gap: 8px 28px;
   }

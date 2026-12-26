@@ -34,9 +34,9 @@ import { ETIQUETA_ESTADO, SELLO_AUTORIA, type Estado, type TipoAutoria } from '.
       white-space: nowrap;
     }
     .sello.lleno {
-      background: var(--signal);
-      border-color: var(--signal);
-      outline-color: var(--signal);
+      background: var(--signal-fondo, var(--signal));
+      border-color: var(--signal-fondo, var(--signal));
+      outline-color: var(--signal-fondo, var(--signal));
       color: var(--on-signal);
     }
     .estado {

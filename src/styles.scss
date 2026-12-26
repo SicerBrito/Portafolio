@@ -176,8 +176,8 @@ p {
 }
 
 .btn-primario {
-  background: var(--signal);
-  border-color: var(--signal);
+  background: var(--signal-fondo, var(--signal));
+  border-color: var(--signal-fondo, var(--signal));
   color: var(--on-signal);
 
   &:hover {
@@ -238,4 +238,10 @@ p {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* El morado de la casa con texto blanco pequeño encima se queda en 4,1:1. Detrás de letra va este,
+   un punto más hondo (4,8:1). Solo en la casa: cada mundo ya trae su par con contraste. */
+:root[data-mundo='planta'] {
+  --signal-fondo: #7f52f4;
 }

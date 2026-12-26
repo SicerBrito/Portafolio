@@ -173,7 +173,7 @@
         @for (m of version2; track m.titulo) {
           <li class="mejora">
             <span class="mejora-icono" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path [attr.d]="pictos[m.icono]" /></svg>
+              <svg viewBox="0 0 24 24"><path [attr.d]="m.trazo" /></svg>
             </span>
             <h3>{{ m.titulo }}</h3>
             <p class="mejora-antes"><b>Antes</b>{{ m.antes }}</p>

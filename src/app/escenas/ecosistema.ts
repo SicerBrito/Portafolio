@@ -90,6 +90,8 @@ export interface OpcionesEcosistema {
 }
 
 export interface EscenaEcosistema {
+  /** Se cumple con el primer cuadro ya pintado: hasta entonces conviene dejar la lista a la vista. */
+  lista: Promise<void>;
   resaltar(id: string | null): void;
   /** -1..1. x>0 lleva la cámara a la derecha; y>0 (hacia abajo en pantalla) la baja. */
   inclinar(x: number, y: number): void;
@@ -715,10 +717,13 @@ export function crearEcosistema(op: OpcionesEcosistema): EscenaEcosistema {
     posicionadas = true;
   }
 
+  /** Los sombreadores ya están listos; antes, dibujar congelaría la página mientras se compilan. */
+  let compilada = false;
+
   function dibujar(): void {
     if (anchoCss < 1 || altoCss < 1) return;
     posicionarCamara();
-    renderer.render(escena, camara);
+    if (compilada) renderer.render(escena, camara);
     posicionarEtiquetas();
   }
 
@@ -852,13 +857,25 @@ export function crearEcosistema(op: OpcionesEcosistema): EscenaEcosistema {
   });
   observadorVista.observe(lienzo);
 
-  // Primer cuadro síncrono para que las etiquetas tengan posición desde el inicio.
+  // Las etiquetas tienen posición desde el inicio.
   aplicarColores();
   redimensionar(padre.clientWidth, padre.clientHeight);
   actualizar(0);
   dibujar();
 
+  // La tarjeta gráfica compila aparte y la página sigue respondiendo mientras tanto.
+  const lista = renderer
+    .compileAsync(escena, camara)
+    .catch(() => undefined)
+    .then(() => {
+      if (destruido) return;
+      compilada = true;
+      dibujar();
+    });
+
   return {
+    lista,
+
     resaltar(id: string | null): void {
       if (destruido) return;
       fijarResaltado(id);
