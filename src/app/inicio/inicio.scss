@@ -1,3 +1,5 @@
+@use 'fuente-titular';
+
 :host {
   display: block;
 }
@@ -81,7 +83,7 @@
 }
 
 h1 {
-  font-family: var(--font-display);
+  font-family: 'Titular', var(--font-display);
   font-weight: 800;
   font-size: var(--fs-h1);
   line-height: 0.92;
