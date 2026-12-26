@@ -12,7 +12,7 @@ export const PERFIL = {
   rol: 'Líder de Desarrollo · Full Stack .NET & Angular',
   ubicacion: 'Bucaramanga, Colombia · UTC−5 · Remoto',
   bajada:
-    'Pagos, facturación electrónica, WhatsApp, IA y certificados: sistemas que hoy usan a diario varias empresas de un mismo grupo. Algunos los construí desde cero; otros los tomé y los llevé más lejos.',
+    'Pagos, facturación electrónica, WhatsApp, agentes de IA y certificados: sistemas que hoy usan a diario varias empresas de un mismo grupo. Algunos los construí desde cero; otros los tomé y los llevé más lejos.',
   correo: 'jobdevbrito@gmail.com',
   linkedin: 'https://linkedin.com/in/sicer-brito',
   github: 'https://github.com/SicerBrito',
@@ -31,10 +31,20 @@ export const TRAYECTORIA: Hito[] = [
     actual: true,
   },
   {
-    fecha: 'Sep – oct 2026',
-    titulo: 'Conecta, desde cero',
-    texto: 'El canal de WhatsApp y formularios del grupo, en producción y usado por varias empresas.',
+    fecha: 'Oct 2026 – hoy',
+    titulo: 'Ocupasalud 2.0, en equipo',
+    texto:
+      'En la nueva versión del sistema de las IPS del grupo construyo turnos, traslado entre sedes, preregistro por WhatsApp y lectura de exámenes con IA. Trabajo con tareas, ramas y revisión de otro desarrollador.',
     tipo: 'proyecto',
+    actual: true,
+  },
+  {
+    fecha: 'Sep 2026 – hoy',
+    titulo: 'Conecta, desde cero',
+    texto:
+      'El canal de WhatsApp y formularios del grupo: cinco empresas lo usan y ya entregó más de 22.000 mensajes. Ahora le construyo un agente de IA, que está en pruebas.',
+    tipo: 'proyecto',
+    actual: true,
   },
   {
     fecha: 'Sep 2024 – jun 2026',

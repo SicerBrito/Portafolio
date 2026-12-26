@@ -1,9 +1,9 @@
 <figure class="mapa">
   <div class="escenario" #escenario [class.activo]="activo()">
     <canvas #lienzo aria-hidden="true"></canvas>
-    <span class="label modo-sala" aria-hidden="true">Modo sala de control</span>
+    <span class="label modo-sala" aria-hidden="true">{{ textos().mapa.sala }}</span>
 
-    <ul class="etiquetas" aria-label="Sistemas del ecosistema">
+    <ul class="etiquetas" [attr.aria-label]="textos().mapa.lista">
       @for (p of proyectos; track p.id) {
         <li [attr.data-id]="p.id" [class.encendida]="pasando() === p.id">
           <a
@@ -22,7 +22,7 @@
 
     @if (proyectoActivo(); as p) {
       <div class="ficha" aria-hidden="true">
-        <span class="label">{{ p.para }}</span>
+        <span class="label">{{ textos().resumenes[p.id].para }}</span>
         <strong>{{ p.nombre }}</strong>
         <app-sello [autoria]="p.autoria" [estado]="p.estado" />
       </div>
@@ -31,33 +31,33 @@
 
   <figcaption class="leyenda">
     <div class="grupo">
-      <span class="label titulo-leyenda">Autoría</span>
+      <span class="label titulo-leyenda">{{ textos().mapa.autoria }}</span>
       <span class="item">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="13" class="solido" /></svg>
-        Lo construí o soy su desarrollador principal
+        {{ textos().mapa.solido }}
       </span>
       <span class="item">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="4" y="13" width="16" height="6" class="solido" />
           <rect x="4" y="6" width="16" height="7" class="alambre" />
         </svg>
-        Fundé la base o tomé el relevo
+        {{ textos().mapa.base }}
       </span>
       <span class="item">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="13" class="alambre" /></svg>
-        Participé o lo llevé a producción
+        {{ textos().mapa.alambre }}
       </span>
     </div>
     <div class="grupo">
-      <span class="label titulo-leyenda">Estado</span>
-      <span class="item"><span class="baliza"></span>En producción</span>
-      <span class="item"><span class="baliza plano"></span>Prototipo</span>
-      <span class="item"><span class="baliza apagada"></span>No productivo</span>
-      <span class="item"><span class="conducto"></span>Integración activa</span>
-      <span class="item"><span class="conducto planeado"></span>Piloto o por conectar</span>
+      <span class="label titulo-leyenda">{{ textos().mapa.estado }}</span>
+      <span class="item"><span class="baliza"></span>{{ textos().mapa.produccion }}</span>
+      <span class="item"><span class="baliza plano"></span>{{ textos().mapa.prototipo }}</span>
+      <span class="item"><span class="baliza apagada"></span>{{ textos().mapa.inactivo }}</span>
+      <span class="item"><span class="conducto"></span>{{ textos().mapa.activa }}</span>
+      <span class="item"><span class="conducto planeado"></span>{{ textos().mapa.planeada }}</span>
     </div>
     @if (orientacion.giroscopio() === 'pedir') {
-      <button class="btn" type="button" (click)="orientacion.activar()">Inclinar con el celular</button>
+      <button class="btn" type="button" (click)="orientacion.activar()">{{ textos().mapa.inclinar }}</button>
     }
   </figcaption>
 </figure>

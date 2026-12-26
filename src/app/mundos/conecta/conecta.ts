@@ -6,6 +6,7 @@ import { Mundo } from '../../core/mundo';
 import { PROYECTOS, type Proyecto } from '../../contenido/proyectos';
 import { Sello } from '../../ui/sello';
 import { CONVERSACIONES, ESPERA_HORAS, PENDIENTES, RECORDATORIOS_MAX } from './contenido';
+import { AgenteConecta } from './agente';
 import { FormularioConecta } from './formulario';
 import { GerenciaConecta } from './gerencia';
 import { JuegoValvulaConecta } from './juego-valvula';
@@ -25,7 +26,7 @@ const PROYECTO = PROYECTOS[INDICE] as Proyecto;
 const SIGUIENTE = PROYECTOS[(INDICE + 1) % PROYECTOS.length];
 
 /**
- * Los cuatro juegos se cargan con @defer al acercarse: así el chunk del mundo no carga su
+ * Los cinco juegos se cargan con @defer al acercarse: así el chunk del mundo no carga su
  * código. El texto que explica cada uno vive aquí, fuera del bloque diferido, y sale en el
  * HTML prerenderizado.
  *
@@ -42,6 +43,7 @@ const SIGUIENTE = PROYECTOS[(INDICE + 1) % PROYECTOS.length];
     JuegoValvulaConecta,
     MomentoConecta,
     FormularioConecta,
+    AgenteConecta,
     GerenciaConecta,
     PilaConecta,
   ],
@@ -66,7 +68,7 @@ export class MundoConecta {
     inject(Meta).updateTag({
       name: 'description',
       content:
-        'Conecta, el canal de WhatsApp y formularios del Grupo Prometeo, hecho desde cero por Sicer Brito. El viaje de un mensaje en 3D, la válvula del tope diario y más.',
+        'Conecta, el canal de WhatsApp y formularios del Grupo Prometeo, hecho desde cero por Sicer Brito. El viaje de un mensaje en 3D, un agente de IA que puedes revisar y más.',
     });
   }
 }

@@ -6,7 +6,7 @@ import { Mundo } from '../../core/mundo';
 import { PROYECTOS, type Proyecto } from '../../contenido/proyectos';
 import { Sello } from '../../ui/sello';
 import { BusKafkaOcupasalud } from './bus-kafka';
-import { DIRECTORIO, EVOLUCION, PENDIENTES, PIEZAS_CREADAS, QUIENES_LO_USAN, TURNO } from './contenido';
+import { DIRECTORIO, EVOLUCION, PENDIENTES, PIEZAS_CREADAS, QUIENES_LO_USAN, TURNO, VERSION_2 } from './contenido';
 import { FachadaOcupasalud } from './fachada';
 import { ICONOS, STACK_OCUPASALUD } from './iconos';
 import { PapelDatoOcupasalud } from './papel-dato';
@@ -54,6 +54,7 @@ export class MundoOcupasalud {
   protected readonly evolucion = EVOLUCION;
   protected readonly piezas = PIEZAS_CREADAS;
   protected readonly pendientes = PENDIENTES;
+  protected readonly version2 = VERSION_2;
   protected readonly pictos = PICTOGRAMAS;
   protected readonly iconos = ICONOS;
   protected readonly stack = STACK_OCUPASALUD;
@@ -67,7 +68,7 @@ export class MundoOcupasalud {
     inject(Meta).updateTag({
       name: 'description',
       content:
-        'Ocupasalud, el sistema de varias IPS de salud ocupacional desde 2017. Sicer Brito participó con tres integraciones: el informe del radiólogo que llega solo, la IA que lee exámenes en PDF y la encuesta por WhatsApp. Un recorrido 3D por una sede de ejemplo.',
+        'Ocupasalud, el sistema de varias IPS de salud ocupacional desde 2017. Sicer Brito construyó integraciones, turnos, traslado entre sedes y lectura de exámenes con IA. Un recorrido 3D por una sede de ejemplo.',
     });
   }
 }

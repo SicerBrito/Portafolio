@@ -12,9 +12,11 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { margenAnticipado } from '../core/carga';
+import { Idioma } from '../core/idioma';
 import { Movimiento } from '../core/movimiento';
 import { Orientacion } from '../core/orientacion';
 import { ENLACES, PROYECTOS, type Proyecto, type TipoAutoria } from '../contenido/proyectos';
+import { TEXTOS_INICIO } from '../contenido/textos-inicio';
 import { Sello } from '../ui/sello';
 import type { Autoria, EscenaEcosistema, NodoMapa, PosicionEtiqueta } from '../escenas/ecosistema';
 
@@ -42,6 +44,8 @@ export class MapaEcosistema {
   private readonly router = inject(Router);
   private readonly raiz = inject(DOCUMENT).documentElement;
 
+  private readonly idioma = inject(Idioma).actual;
+  protected readonly textos = computed(() => TEXTOS_INICIO[this.idioma()]);
   protected readonly proyectos = PROYECTOS;
   protected readonly activo = signal(false);
   protected readonly pasando = signal<string | null>(null);

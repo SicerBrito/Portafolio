@@ -21,9 +21,9 @@ demostraciones que se pueden tocar.
 | Proyecto | Qué es | Mi parte |
 |---|---|---|
 | [AHDO](https://sicerbrito.dev/proyectos/ahdo/) | Plataforma SaaS B2B2C de formación, evaluación, certificación y facturación | Desarrollador principal |
-| [Conecta](https://sicerbrito.dev/proyectos/conecta/) | Canal de WhatsApp y formularios para varias empresas del grupo | Desde cero |
+| [Conecta](https://sicerbrito.dev/proyectos/conecta/) | Canal de WhatsApp y formularios que usan cinco empresas del grupo, con un agente de IA en pruebas | Desde cero |
 | [Estudio de Video](https://sicerbrito.dev/proyectos/estudio/) | Prototipo de un motor que convierte documentos en video formativo | Desde cero |
-| [Ocupasalud](https://sicerbrito.dev/proyectos/ocupasalud/) | Sistema de IPS de salud ocupacional | Participé con integraciones |
+| [Ocupasalud](https://sicerbrito.dev/proyectos/ocupasalud/) | Sistema de IPS de salud ocupacional | Participé con integraciones y, en la versión 2.0, con módulos en equipo |
 | [Cuality](https://sicerbrito.dev/proyectos/cuality/) | Estudios de puesto de trabajo | Fundé la base |
 | [Prevent](https://sicerbrito.dev/proyectos/prevent/) | Centro de entrenamiento en trabajo seguro en alturas | Tomé el relevo |
 | [Backbone de IA](https://sicerbrito.dev/proyectos/backbone/) | Servicio de IA del grupo, hecho por otro desarrollador | Lo endurecí y lo desplegué |
@@ -40,6 +40,8 @@ demostraciones que se pueden tocar.
 - **Para todos**: con movimiento reducido, las escenas quedan en un cuadro fijo con
   pasos; sin WebGL, hay un plano en SVG; funciona en celulares desde 375 px y con
   teclado.
+- **La portada en dos idiomas**: español en `/` e inglés en `/en`, con los mismos
+  componentes y los textos en `contenido/textos-inicio.ts`.
 - Publicado en **Cloudflare**.
 
 Lo programé con asistencia de IA, con el mismo método que uso en el trabajo:
@@ -49,11 +51,11 @@ primero el plan escrito, después el código.
 
 ```
 src/app/
-├── inicio/       portada: retrato, mapa 3D del ecosistema, cifras, método, trayectoria
+├── inicio/       portada: retrato, mapa 3D del ecosistema, cifras, pulso de commits, método, trayectoria
 ├── mundos/<id>/  la página de cada proyecto
 ├── escenas/      escenas three.js y canvas (sin Angular: crear → actualizar → destruir)
 ├── contenido/    los textos y datos de cada proyecto
-├── core/         mundo activo, movimiento reducido, orientación del celular
+├── core/         mundo activo, idioma, SEO, movimiento reducido, orientación del celular
 └── ui/           cabecera, pie y sello de autoría
 src/styles/mundos/  la paleta de cada mundo
 public/marcas/      logos de cada empresa
@@ -67,6 +69,7 @@ Requiere Node 24 (ver `.node-version`).
 npm install
 npm start          # http://localhost:4200
 npm run build      # salida estática en dist/portafolio/browser
+node herramientas/imagenes-og.mjs   # rehace las imágenes para compartir (necesita Chrome)
 ```
 
 ## Sobre el contenido
@@ -87,6 +90,8 @@ respectivas empresas.
 
 **[sicerbrito.dev](https://sicerbrito.dev)** · Portfolio of Sicer Brito, Development
 Lead and Full Stack .NET & Angular developer based in Colombia, open to remote work.
+
+The home page is also available [in English](https://sicerbrito.dev/en/).
 
 The code of the systems I work on is private, so this site tells each story
 instead: the problem, how it works inside, what part is mine according to git,

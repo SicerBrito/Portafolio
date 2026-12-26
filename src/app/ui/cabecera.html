@@ -1,0 +1,30 @@
+<header class="cabecera">
+  <div class="wrap fila">
+    <a class="marca" [routerLink]="textos().base">Sicer Brito</a>
+    @if (enMundo()) {
+      <span class="mundo label" aria-live="polite">Mundo · {{ enMundo() }}</span>
+    }
+    <nav class="nav" [attr.aria-label]="textos().rotulo" (click)="abierto.set(false)">
+      <div class="secciones" id="menu-secciones" [class.abierto]="abierto()">
+        <a [routerLink]="textos().base" fragment="proyectos">{{ textos().proyectos }}</a>
+        <a routerLink="/servicios">{{ textos().servicios }}</a>
+        <a [routerLink]="textos().base" fragment="metodo">{{ textos().metodo }}</a>
+        <a [routerLink]="textos().base" fragment="trayectoria">{{ textos().trayectoria }}</a>
+        <a [routerLink]="textos().otro.ruta" [attr.lang]="textos().otro.lang" [attr.hreflang]="textos().otro.lang">
+          {{ textos().otro.nombre }}
+        </a>
+      </div>
+      <a class="nav-cta" [routerLink]="textos().base" fragment="contacto">{{ textos().contacto }}</a>
+    </nav>
+    <button
+      class="menu-boton"
+      type="button"
+      aria-controls="menu-secciones"
+      [attr.aria-expanded]="abierto()"
+      [attr.aria-label]="textos().menu"
+      (click)="abierto.set(!abierto())"
+    >
+      <span></span><span></span>
+    </button>
+  </div>
+</header>

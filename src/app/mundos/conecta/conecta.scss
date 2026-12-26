@@ -134,6 +134,12 @@ h1 {
   .verde {
     background: var(--conecta-autoaprender);
   }
+  .morado {
+    background: #8b5ffc;
+  }
+  .oro {
+    background: var(--conecta-oro-1);
+  }
 }
 
 .grupo {
@@ -352,6 +358,9 @@ h1 {
 }
 .reserva-formulario {
   min-height: 680px;
+}
+.reserva-agente {
+  min-height: 520px;
 }
 .reserva-gerencia {
   min-height: 520px;

@@ -1,0 +1,56 @@
+<div class="agente">
+  <div class="chat">
+    <p class="chat-titulo">Escribe un cliente</p>
+    <div class="opciones" role="group" aria-label="Qué escribe el cliente de ejemplo">
+      @for (c of casos; track c.boton; let i = $index) {
+        <button type="button" [attr.aria-pressed]="elegido() === i" (click)="escribir(i)">{{ c.boton }}</button>
+      }
+    </div>
+
+    <div class="hilo" aria-live="polite">
+      @for (c of [caso()]; track c.boton) {
+        <p class="msg cliente">{{ c.mensaje }}</p>
+      }
+      @switch (fase()) {
+        @case ('pensando') {
+          <p class="msg agente-msg escribiendo"><span class="solo-lectores">El agente está pensando</span><i></i><i></i><i></i></p>
+        }
+        @case ('propuesta') {
+          <div class="propuesta">
+            <p class="propuesta-rotulo">Propuesta del agente. Todavía no se ha enviado.</p>
+            <p>{{ caso().respuesta }}</p>
+            <div class="propuesta-botones">
+              <button type="button" class="si" (click)="aprobar()">Aprobar y enviar</button>
+              <button type="button" (click)="contestarYo()">Contesto yo</button>
+            </div>
+          </div>
+        }
+        @case ('enviada') {
+          <p class="msg agente-msg">
+            {{ caso().respuesta }}
+            <svg class="leido" viewBox="0 0 18 12" role="img" aria-label="Leído"><path d="M1 6.5 4.5 10 11 2" /><path d="M7 9.6 7.6 10 15.5 2" /></svg>
+          </p>
+          <p class="aviso">Con tu visto bueno salió. Cada aprobación queda como ejemplo de una buena respuesta.</p>
+        }
+        @case ('persona') {
+          <p class="aviso">La conversación es tuya y el agente se queda callado. Tu respuesta sirve para corregir la guía.</p>
+        }
+      }
+    </div>
+  </div>
+
+  <section class="mente" aria-labelledby="titulo-mente">
+    <h3 id="titulo-mente">Cómo lo decide</h3>
+    <ol>
+      @for (rotulo of ['Entiende', 'Busca en la guía', 'Decide']; track rotulo; let i = $index) {
+        <li [class.visto]="pasosVistos() > i">
+          <span class="paso">{{ rotulo }}</span>
+          <p>{{ pasosVistos() > i ? caso().pasos[i] : '…' }}</p>
+        </li>
+      }
+    </ol>
+    <p class="veredicto" [class.visto]="pasosVistos() === 3" [attr.data-decision]="caso().decision">
+      {{ pasosVistos() === 3 ? etiquetas[caso().decision] : 'Decidiendo' }}
+    </p>
+  </section>
+</div>

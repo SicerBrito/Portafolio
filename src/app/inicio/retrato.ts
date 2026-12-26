@@ -5,12 +5,15 @@ import {
   ElementRef,
   PLATFORM_ID,
   afterNextRender,
+  computed,
   effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
 import { NgOptimizedImage, isPlatformBrowser } from '@angular/common';
+import { TEXTOS_INICIO } from '../contenido/textos-inicio';
+import { Idioma } from '../core/idioma';
 import { Movimiento } from '../core/movimiento';
 import { Orientacion } from '../core/orientacion';
 import type { EscenaSemitono } from '../escenas/semitono';
@@ -38,10 +41,10 @@ import type { EscenaSemitono } from '../escenas/semitono';
         width="400"
         height="400"
         loading="eager"
-        alt="Retrato de Sicer Brito"
+        [alt]="textos().altRetrato"
       />
       <canvas #lienzo aria-hidden="true" [class.visible]="lienzoVisible()"></canvas>
-      <figcaption class="label pie-foto">Fig. 01 · Sicer Brito · pasa el cursor</figcaption>
+      <figcaption class="label pie-foto">{{ textos().pieRetrato }}</figcaption>
     </figure>
   `,
   styles: `
@@ -103,6 +106,8 @@ export class Retrato {
   private readonly lienzo = viewChild.required<ElementRef<HTMLCanvasElement>>('lienzo');
   private readonly base = viewChild.required<ElementRef<HTMLImageElement>>('base');
   private readonly movimiento = inject(Movimiento);
+  private readonly idioma = inject(Idioma).actual;
+  protected readonly textos = computed(() => TEXTOS_INICIO[this.idioma()]);
   private readonly orientacion = inject(Orientacion);
   private readonly raiz = inject(DOCUMENT).documentElement;
   private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

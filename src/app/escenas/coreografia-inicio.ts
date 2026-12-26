@@ -14,6 +14,8 @@ export interface OpcionesCoreografia {
   /** El elemento anfitrión de la portada: todo se busca y se limpia dentro de él. */
   raiz: HTMLElement;
   reducido: boolean;
+  /** Escribe un número con el separador de miles del idioma de la página. */
+  numero: (n: number) => string;
   /** GSAP con ScrollTrigger y SplitText registrados (de core/gsap.ts). */
   gsap: Gsap;
   SplitText: ClaseSplitText;
@@ -50,8 +52,10 @@ export function crearCoreografia(op: OpcionesCoreografia): CoreografiaInicio {
     // Primero lo que mide (ScrollTrigger), después lo que escribe: así no se fuerzan layouts.
     limpiezas.push(bandaConInercia(raiz));
     progresoMetodo(raiz);
-    cifrasQueCuentan(raiz, escenario);
+    cifrasQueCuentan(raiz, escenario, op.numero);
+    ciudadQueCrece(raiz, escenario);
     pasosDelMetodo(raiz, escenario);
+    trayectoriaQueEntra(raiz, escenario);
     limpiezas.push(fichaFlotante(raiz));
   }, raiz);
   limpiezas.push(titulosAlAcercarse(raiz, escenario, contexto));
@@ -332,14 +336,14 @@ function bandaConInercia(raiz: HTMLElement): () => void {
 /* ---------- Cifras ---------- */
 
 /** Las tarjetas suben y cada número vuelve a contar desde cero cada vez que entra. */
-function cifrasQueCuentan(raiz: HTMLElement, escenario: Escenario): void {
+function cifrasQueCuentan(raiz: HTMLElement, escenario: Escenario, numero: (n: number) => string): void {
   raiz.querySelectorAll<HTMLElement>('[data-contar]').forEach((el) => {
     const final = Number(el.dataset['contar']);
     const desde = Number(el.dataset['desde'] ?? 0);
     if (!Number.isFinite(final)) return;
     const estado = { n: desde };
     const pintar = () => {
-      el.textContent = String(Math.round(estado.n));
+      el.textContent = numero(estado.n);
     };
     const cuenta = gsap.fromTo(
       estado,
@@ -372,6 +376,38 @@ function cifrasQueCuentan(raiz: HTMLElement, escenario: Escenario): void {
     ),
     0.8,
   );
+}
+
+/* ---------- El pulso: las torres crecen de izquierda a derecha ---------- */
+
+function ciudadQueCrece(raiz: HTMLElement, escenario: Escenario): void {
+  const ciudad = raiz.querySelector('.ciudad');
+  const torres = gsap.utils.toArray<HTMLElement>('.torre', raiz);
+  if (!ciudad || !torres.length) return;
+  escenario.agregar(
+    ciudad,
+    repetible(torres, { scaleY: 0 }, { scaleY: 1, duration: 1.1, ease: 'expo.out', stagger: 0.028 }),
+    0.8,
+  );
+}
+
+/* ---------- Trayectoria: cada hito entra por su lado ---------- */
+
+function trayectoriaQueEntra(raiz: HTMLElement, escenario: Escenario): void {
+  raiz.querySelectorAll('.linea li').forEach((hito) => {
+    const [fecha, cuerpo] = Array.from(hito.children);
+    if (!fecha || !cuerpo) return;
+    // Se mueve lo de adentro: el renglón queda quieto y el observador mide siempre lo mismo.
+    escenario.agregar(
+      hito,
+      repetible(
+        [fecha, cuerpo],
+        { autoAlpha: 0, y: 28 },
+        { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.09 },
+      ),
+      0.9,
+    );
+  });
 }
 
 /* ---------- Método: la línea se llena con el scroll y los pasos suben ---------- */

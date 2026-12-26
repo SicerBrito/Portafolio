@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Idioma } from '../core/idioma';
 import { PERFIL } from '../contenido/perfil';
 
 @Component({
@@ -7,7 +8,7 @@ import { PERFIL } from '../contenido/perfil';
     <footer class="wrap pie">
       <span class="label">© 2026 {{ perfil.nombre }}</span>
       <span class="label">{{ perfil.empleador }}</span>
-      <span class="label">Construido con Angular 22, three.js y GSAP</span>
+      <span class="label">{{ idioma() === 'en' ? 'Built with Angular 22, three.js and GSAP' : 'Construido con Angular 22, three.js y GSAP' }}</span>
     </footer>
   `,
   styles: `
@@ -23,4 +24,5 @@ import { PERFIL } from '../contenido/perfil';
 })
 export class Pie {
   protected readonly perfil = PERFIL;
+  protected readonly idioma = inject(Idioma).actual;
 }

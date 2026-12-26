@@ -30,9 +30,11 @@ export const STACK_CONECTA: { nombre: string; icono?: IconoMarca }[] = [
   { nombre: '.NET 8', icono: icono(siDotnet) },
   { nombre: 'EF Core 8' },
   { nombre: 'PostgreSQL', icono: icono(siPostgresql) },
-  { nombre: 'Angular 17', icono: icono(siAngular) },
+  { nombre: 'Angular 22', icono: icono(siAngular) },
   { nombre: 'WhatsApp Cloud API', icono: ICONO_WHATSAPP },
+  { nombre: 'Claude API', icono: ICONO_CLAUDE },
   { nombre: 'MCP · JSON-RPC 2.0', icono: ICONO_MCP },
+  { nombre: 'ONNX Runtime' },
   { nombre: 'xUnit' },
   { nombre: 'OpenAPI', icono: icono(siOpenapiinitiative) },
 ];

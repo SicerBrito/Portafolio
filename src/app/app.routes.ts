@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { CodigoIdioma } from './core/idioma';
 
 /** Cada proyecto tiene su propio mundo; la lista también decide qué se prerenderiza. */
 export const MUNDOS = ['ahdo', 'conecta', 'estudio', 'ocupasalud', 'cuality', 'prevent', 'backbone'] as const;
@@ -16,13 +17,20 @@ export interface Precalentar {
 
 const CON_GSAP: { precalentar: Precalentar } = { precalentar: { gsap: true } };
 
+/** La coreografía de la portada parte los títulos con SplitText. */
+const PORTADA: { precalentar: Precalentar } = { precalentar: { gsap: true, splitText: true } };
+
 export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./inicio/inicio').then((m) => m.Inicio),
-    title: 'Sicer Brito · Desarrollador Full Stack .NET y Angular',
-    // La coreografía de la portada parte los títulos con SplitText.
-    data: { precalentar: { gsap: true, splitText: true } satisfies Precalentar },
+    data: PORTADA,
+  },
+  // La misma portada, en inglés: el idioma llega por data.
+  {
+    path: 'en',
+    loadComponent: () => import('./inicio/inicio').then((m) => m.Inicio),
+    data: { ...PORTADA, idioma: 'en' satisfies CodigoIdioma },
   },
   {
     path: 'servicios',

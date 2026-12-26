@@ -9,26 +9,21 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Meta, Title } from '@angular/platform-browser';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { miles, type CodigoIdioma } from '../core/idioma';
 import { Mundo } from '../core/mundo';
 import { Movimiento } from '../core/movimiento';
 import { cargarGsap, cargarSplitText } from '../core/gsap';
-import { METODO, PERFIL, TRAYECTORIA } from '../contenido/perfil';
+import { PERFIL } from '../contenido/perfil';
+import { TEXTOS_INICIO } from '../contenido/textos-inicio';
 import { PROYECTOS } from '../contenido/proyectos';
 import type { CoreografiaInicio } from '../escenas/coreografia-inicio';
 import { Sello } from '../ui/sello';
 import { ICONOS_STACK } from './iconos';
 import { MapaEcosistema } from './mapa-ecosistema';
+import { Pulso } from './pulso';
 import { Retrato } from './retrato';
-
-interface CifraPortada {
-  valor: number;
-  desde?: number;
-  sufijo?: string;
-  etiqueta: string;
-  fuente: string;
-  color: string;
-}
 
 interface PalabraTitular {
   texto: string;
@@ -39,9 +34,6 @@ interface PalabraTitular {
   /** Posición entre las subrayadas, o -1 si no lleva subrayado. */
   marca: number;
 }
-
-/** El titular. Cada texto es una línea; entre asteriscos, las palabras subrayadas. */
-const TITULAR = ['Llevo software de la *idea* a *producción*.', 'Y me quedo a operarlo.'];
 
 /**
  * El titular viene partido en palabras desde el HTML prerenderizado para que su entrada corra
@@ -60,19 +52,14 @@ function partirTitular(lineas: string[]): PalabraTitular[][] {
   );
 }
 
-const PALABRAS_TITULAR = partirTitular(TITULAR);
-
 /**
- * Tiempos de la entrada del titular, en ms. Son los de la coreografía GSAP que reemplaza: cada
- * palabra sube en 1,1 s con 45 ms de escalonado; los subrayados arrancan 0,55 s antes de que
- * termine la última palabra, duran 0,9 s y se escalonan 120 ms; la bajada, los botones y el
- * estado entran 0,7 s antes de que termine el último subrayado, escalonados 100 ms.
+ * Tiempos de la entrada del titular, en ms. Cada palabra sube en 1,1 s con 45 ms de escalonado y
+ * los subrayados arrancan 0,55 s antes de que termine la última. La bajada, los botones y el estado
+ * entran mientras el titular sube, no después: en el celular la bajada es el texto más grande de la
+ * pantalla, y esperar al titular la dejaba casi dos segundos sin poderse leer.
  */
-function tiemposEntrada(palabras: number, marcas: number): { marcas: number; bajada: number } {
-  const finPalabras = 1100 + 45 * (palabras - 1);
-  const inicioMarcas = finPalabras - 550;
-  const finMarcas = inicioMarcas + 120 * Math.max(0, marcas - 1) + 900;
-  return { marcas: inicioMarcas, bajada: finMarcas - 700 };
+function tiemposEntrada(palabras: number): { marcas: number; bajada: number } {
+  return { marcas: 1100 + 45 * (palabras - 1) - 550, bajada: 300 };
 }
 
 /** Las herramientas que de verdad están en los proyectos (y en este sitio: three.js y GSAP). */
@@ -94,40 +81,33 @@ const STACK = [
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, Sello, MapaEcosistema, Retrato],
+  imports: [RouterLink, Sello, MapaEcosistema, Pulso, Retrato],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
 })
 export class Inicio {
   private readonly correo = viewChild.required<ElementRef<HTMLElement>>('correo');
 
+  /** La ruta decide el idioma: '' es español y 'en' es inglés. Cambiar de una a otra crea la página de nuevo. */
+  private readonly idioma: CodigoIdioma = inject(ActivatedRoute).snapshot.data['idioma'] ?? 'es';
+  protected readonly t = TEXTOS_INICIO[this.idioma];
   protected readonly perfil = PERFIL;
   protected readonly proyectos = PROYECTOS;
-  protected readonly trayectoria = TRAYECTORIA;
-  protected readonly metodo = METODO;
   protected readonly estadoCopia = signal('');
 
-  protected readonly titular = PALABRAS_TITULAR;
-  protected readonly titularLeido = TITULAR.join(' ').replaceAll('*', '');
-  protected readonly tiempos = tiemposEntrada(
-    PALABRAS_TITULAR.flat().length,
-    PALABRAS_TITULAR.flat().filter((p) => p.marca >= 0).length,
-  );
+  protected readonly titular = partirTitular(this.t.titular);
+  protected readonly titularLeido = this.t.titular.join(' ').replaceAll('*', '');
+  protected readonly tiempos = tiemposEntrada(this.titular.flat().length);
 
-  protected readonly etapas = ['Idea', 'Plan', 'Código', 'Producción', 'Operación'];
   protected readonly stack = STACK;
   protected readonly nombresStack = STACK.map((h) => h.nombre).join(', ');
-
-  /** Solo cifras de código y repositorio: las de negocio esperan la autorización del empleador. */
-  protected readonly cifras: CifraPortada[] = [
-    { valor: 91, desde: 21, etiqueta: 'controllers en la API de AHDO desde que entré', fuente: 'git, oct 2026', color: 'var(--morado-4)' },
-    { valor: 181, etiqueta: 'pruebas automatizadas en Conecta', fuente: 'repositorio, oct 2026', color: 'var(--morado-5)' },
-    { valor: 48, sufijo: ' h', etiqueta: 'de recibir el backbone de IA a tenerlo en producción', fuente: 'despliegue, oct 2026', color: 'var(--ink)' },
-    { valor: 7, etiqueta: 'sistemas en los que trabajé, dos de ellos desde cero', fuente: 'este portafolio', color: 'var(--signal-text)' },
-  ];
+  protected readonly coloresCifras = ['var(--morado-4)', 'var(--morado-5)', 'var(--ink)', 'var(--signal-text)'];
+  protected readonly miles = (n: number) => miles(n, this.idioma);
 
   constructor() {
     inject(Mundo).actual.set('planta');
+    inject(Title).setTitle(this.t.tituloPagina);
+    inject(Meta).updateTag({ name: 'description', content: this.t.descripcion });
     const raiz = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const movimiento = inject(Movimiento);
     const navegador = isPlatformBrowser(inject(PLATFORM_ID));
@@ -158,7 +138,7 @@ export class Inicio {
       try {
         const [{ crearCoreografia }, gsap, SplitText] = await carga;
         if (!vivo) return;
-        coreografia = crearCoreografia({ raiz, reducido: movimiento.reducido(), gsap, SplitText });
+        coreografia = crearCoreografia({ raiz, reducido: movimiento.reducido(), numero: this.miles, gsap, SplitText });
       } catch {
         // Sin GSAP la portada queda completa y quieta; la entrada del titular no depende de él.
       }
@@ -168,7 +148,7 @@ export class Inicio {
   protected async copiarCorreo(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.perfil.correo);
-      this.estadoCopia.set('Correo copiado.');
+      this.estadoCopia.set(this.t.contacto.copiado);
     } catch {
       // Sin acceso al portapapeles, se deja el correo seleccionado para copiarlo a mano.
       const rango = document.createRange();
@@ -176,7 +156,7 @@ export class Inicio {
       const seleccion = window.getSelection();
       seleccion?.removeAllRanges();
       seleccion?.addRange(rango);
-      this.estadoCopia.set('Correo seleccionado. Cópialo con Ctrl+C.');
+      this.estadoCopia.set(this.t.contacto.seleccionado);
     }
   }
 }

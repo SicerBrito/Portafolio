@@ -159,7 +159,7 @@ export interface Evolucion {
   donde: string;
 }
 
-/** Mi paso por el sistema, de lo más antiguo a lo más reciente (git, oct 2026). */
+/** Mi paso por el sistema, de lo más antiguo a lo más reciente (git, dic 2026). */
 export const EVOLUCION: Evolucion[] = [
   {
     fecha: 'Ago – sep 2025',
@@ -184,8 +184,18 @@ export const EVOLUCION: Evolucion[] = [
   },
   {
     fecha: 'Oct 2026',
-    texto: 'Piloto de sincronización con AHDO por Kafka en la versión 2.0.',
-    donde: 'Versión 2.0, sin fusionar',
+    texto: 'Piloto de sincronización con AHDO por Kafka, y el preregistro que el paciente llena por WhatsApp.',
+    donde: 'Versión 2.0',
+  },
+  {
+    fecha: 'Nov 2026',
+    texto: 'La operación de turnos en recepción y consultorios, el traslado entre sedes y la IA que lee exámenes desde el correo.',
+    donde: 'Versión 2.0',
+  },
+  {
+    fecha: 'Dic 2026',
+    texto: 'El tablero de turnos de la sede y el reparto de personas entre consultorios.',
+    donde: 'Versión 2.0',
   },
 ];
 
@@ -204,10 +214,38 @@ export const PIEZAS_CREADAS = [
 
 // ---------------------------------------------------------------- lo que falta
 
+/** Lo que construí en la versión 2.0, dicho por lo que cambia en la sede (git, oct–dic 2026). */
+export const VERSION_2: { icono: 'recepcion' | 'consultorios' | 'certificados' | 'facturacion'; titulo: string; antes: string; ahora: string }[] = [
+  {
+    icono: 'recepcion',
+    titulo: 'El paciente llega con sus datos',
+    antes: 'Recepción digitaba cada dato con la fila esperando.',
+    ahora: 'El paciente llena un formulario por WhatsApp, con foto y firma, y recepción lo trae con su documento.',
+  },
+  {
+    icono: 'consultorios',
+    titulo: 'Un solo lugar para llamar',
+    antes: 'El turno se llamaba en un sistema y el examen se registraba en otro.',
+    ahora: 'Recepción y consultorios llaman, postergan y cierran turnos desde la misma pantalla donde atienden.',
+  },
+  {
+    icono: 'certificados',
+    titulo: 'Cambiar de sede sin empezar de nuevo',
+    antes: 'Quien terminaba sus exámenes en otra sede volvía a hacer fila en recepción.',
+    ahora: 'El sistema le saca el turno en la otra sede y se lo manda por WhatsApp. Al llamarlo, marca su llegada.',
+  },
+  {
+    icono: 'facturacion',
+    titulo: 'El correo se lee solo',
+    antes: 'Alguien abría cada PDF de una IPS externa y copiaba los resultados.',
+    ahora: 'Un lector revisa el buzón, la IA extrae los datos y lo que no se puede asignar queda para revisión de una persona.',
+  },
+];
+
 export const PENDIENTES: { titulo: string; texto: string }[] = [
   {
     titulo: 'El piloto con AHDO',
-    texto: 'La sincronización por Kafka no está fusionada ni en producción. Viene apagada por configuración.',
+    texto: 'La sincronización por Kafka ya está integrada en la 2.0, pero sigue apagada por configuración.',
   },
   {
     titulo: 'Qué está encendido en cada IPS',
@@ -216,6 +254,6 @@ export const PENDIENTES: { titulo: string; texto: string }[] = [
   },
   {
     titulo: 'La versión 2.0',
-    texto: 'Ocupasalud 2.0 sigue en desarrollo y todavía no está en producción. En ella solo tengo los 2 commits del piloto.',
+    texto: 'Está desplegada y en pruebas. La atención diaria de los pacientes sigue en el sistema actual hasta que se haga el cambio.',
   },
 ];

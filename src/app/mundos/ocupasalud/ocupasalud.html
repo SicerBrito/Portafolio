@@ -44,7 +44,7 @@
               <span>Ocupasalud Bogotá</span>
             </li>
           </ul>
-          <p class="nota">Existe desde 2017. Su nueva versión, Ocupasalud 2.0, está en desarrollo.</p>
+          <p class="nota">Existe desde 2017. Su nueva versión, Ocupasalud 2.0, está desplegada y en pruebas.</p>
         </div>
       </div>
 
@@ -125,7 +125,7 @@
         Versión 2.0
       </p>
       <h2 id="t-bus">Dos mundos, un bus</h2>
-      <p class="piloto">Piloto. No está en producción ni fusionado.</p>
+      <p class="piloto">Piloto. Integrado en la versión 2.0 y apagado por configuración.</p>
       <div class="historia historia-oscura">
         <p><b>El problema.</b> {{ p.historias[2].problema }}</p>
         <p>
@@ -157,6 +157,33 @@
     </div>
   </section>
 
+  <!-- ======================= Versión 2.0 ======================= -->
+  <section class="tramo version-dos" aria-labelledby="t-version-dos">
+    <div class="wrap tramo-caja">
+      <p class="senal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="pictos.consultorios" /></svg>
+        Versión 2.0
+      </p>
+      <h2 id="t-version-dos">La misma sede, sin filas de más</h2>
+      <p class="version-entrada">
+        Desde octubre de 2026 construyo en equipo parte de la nueva versión. Estas cuatro piezas son mías; el resto del
+        sistema es de otros desarrolladores.
+      </p>
+      <ol class="mejoras">
+        @for (m of version2; track m.titulo) {
+          <li class="mejora">
+            <span class="mejora-icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path [attr.d]="pictos[m.icono]" /></svg>
+            </span>
+            <h3>{{ m.titulo }}</h3>
+            <p class="mejora-antes"><b>Antes</b>{{ m.antes }}</p>
+            <p class="mejora-ahora"><b>Ahora</b>{{ m.ahora }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
   <!-- ======================= Constancia ======================= -->
   <section class="tramo constancia" aria-labelledby="t-constancia">
     <div class="wrap tramo-caja">
@@ -169,7 +196,7 @@
       <div class="certificado">
         <div class="cert-cabeza">
           <p class="cert-titulo">Verificada con git</p>
-          <p class="cert-fecha">Corte: octubre de 2026</p>
+          <p class="cert-fecha">Corte: diciembre de 2026</p>
         </div>
 
         <dl class="cert-datos">
@@ -180,13 +207,12 @@
           <div>
             <dt>Sistema actual</dt>
             <dd>
-              {{ p.git.resumen }}, de 708 en total (3,8 %), entre agosto de 2025 y octubre de 2026. Unas 5.018 líneas
-              añadidas y 2.276 borradas en 96 archivos, sin contar paquetes.
+              Unos 30 commits míos desde agosto de 2025, cerca del 4 % del total. Integraciones y flujos puntuales.
             </dd>
           </div>
           <div>
             <dt>Versión 2.0</dt>
-            <dd>{{ p.git.nota }} Ningún commit en su frontend.</dd>
+            <dd>Más de 75 commits míos entre octubre y diciembre de 2026, en backend y frontend, integrados con revisión de otro desarrollador.</dd>
           </div>
           <div>
             <dt>Piezas que creé</dt>

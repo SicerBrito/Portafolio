@@ -1,3 +1,4 @@
+import type { CodigoIdioma } from '../core/idioma';
 import type { MundoId } from '../core/mundo';
 
 export type ProyectoId = 'ahdo' | 'conecta' | 'estudio' | 'ocupasalud' | 'cuality' | 'prevent' | 'backbone';
@@ -38,20 +39,28 @@ export interface Proyecto {
   mapa: { x: number; z: number; ancho: number; fondo: number; alto: number };
 }
 
-export const SELLO_AUTORIA: Record<TipoAutoria, string> = {
-  'desde-cero': 'Desde cero',
-  principal: 'Desarrollador principal',
-  base: 'Fundé la base',
-  relevo: 'Tomé el relevo',
-  participacion: 'Participé',
-  produccion: 'Lo llevé a producción',
+export const SELLO_AUTORIA: Record<CodigoIdioma, Record<TipoAutoria, string>> = {
+  es: {
+    'desde-cero': 'Desde cero',
+    principal: 'Desarrollador principal',
+    base: 'Fundé la base',
+    relevo: 'Tomé el relevo',
+    participacion: 'Participé',
+    produccion: 'Lo llevé a producción',
+  },
+  en: {
+    'desde-cero': 'From scratch',
+    principal: 'Main developer',
+    base: 'Laid the foundation',
+    relevo: 'Took it over',
+    participacion: 'Contributor',
+    produccion: 'Took it live',
+  },
 };
 
-export const ETIQUETA_ESTADO: Record<Estado, string> = {
-  produccion: 'En producción',
-  desplegado: 'Desplegado',
-  prototipo: 'Prototipo',
-  inactivo: 'No productivo',
+export const ETIQUETA_ESTADO: Record<CodigoIdioma, Record<Estado, string>> = {
+  es: { produccion: 'En producción', desplegado: 'Desplegado', prototipo: 'Prototipo', inactivo: 'No productivo' },
+  en: { produccion: 'In production', desplegado: 'Deployed', prototipo: 'Prototype', inactivo: 'Not in production' },
 };
 
 export const PROYECTOS: Proyecto[] = [
@@ -69,14 +78,14 @@ export const PROYECTOS: Proyecto[] = [
     papel:
       'Entré en mayo de 2024, cuando era una plantilla y una base de backend sin usuarios. Sobre esa base construí los módulos con los que hoy varias empresas del grupo corren sus procesos: facturación electrónica y cartera, precios por empresa que factura, psicometría digital para la IPS del grupo y evaluaciones prácticas de conductores. Desde junio de 2026 lidero su desarrollo, con un desarrollador a cargo.',
     git: {
-      resumen: 'Más de 750 commits míos',
-      nota: 'Al llegar, el backend tenía 21 controllers. Hoy tiene 91, y el 80 % de su código vigente es mío.',
+      resumen: 'Más de 840 commits míos',
+      nota: 'Al llegar, el backend tenía 21 controllers. Hoy tiene 104, y el 77 % de su código vigente es mío.',
     },
     cifras: [
-      { valor: '204', etiqueta: 'empresas cliente', fuente: 'AHDO, ago 2026' },
-      { valor: '11.210', etiqueta: 'matrículas gestionadas', fuente: 'AHDO, ago 2026' },
-      { valor: '8.224', etiqueta: 'certificados emitidos', fuente: 'AHDO, ago 2026' },
-      { valor: '21 → 91', etiqueta: 'controllers en la API desde que entré', fuente: 'git, oct 2026' },
+      { valor: '233', etiqueta: 'empresas cliente', fuente: 'AHDO, dic 2026' },
+      { valor: '17.000+', etiqueta: 'matrículas gestionadas', fuente: 'AHDO, dic 2026' },
+      { valor: '12.000+', etiqueta: 'matrículas aprobadas', fuente: 'AHDO, dic 2026' },
+      { valor: '21 → 104', etiqueta: 'controllers en la API desde que entré', fuente: 'git, dic 2026' },
     ],
     historias: [
       {
@@ -109,7 +118,7 @@ export const PROYECTOS: Proyecto[] = [
       },
     ],
     falta:
-      'No tiene pruebas automatizadas ni integración continua. La sincronización con la nueva plataforma del grupo por Kafka es un piloto: probado, todavía no en producción.',
+      'No tiene pruebas automatizadas ni integración continua. La sincronización con Ocupasalud 2.0 por Kafka es un piloto: el código está integrado y sigue apagado.',
     stack: ['.NET 8', 'EF Core', 'PostgreSQL', 'Angular 17', 'Hangfire', 'Wompi', 'Siigo · DIAN', 'Claude API', 'JasperReports', 'BunnyCDN'],
     color: '#8b5ffc',
     mapa: { x: 0, z: 0, ancho: 3, fondo: 2.4, alto: 2 },
@@ -119,22 +128,29 @@ export const PROYECTOS: Proyecto[] = [
     mundo: 'conecta',
     nombre: 'Conecta',
     nombreLegal: 'PrometeoConecta',
-    para: 'Ocupasalud, Ocupasalud Bogotá y Autoaprender',
-    periodo: 'Sep – oct 2026',
+    para: 'Cinco empresas del Grupo Prometeo',
+    periodo: 'Sep 2026 – hoy',
     autoria: 'desde-cero',
     estado: 'produccion',
     resumen:
-      'El canal de WhatsApp y formularios del grupo. Varias empresas lo usan para que avisos, encuestas y formularios lleguen al celular de pacientes, estudiantes y trabajadores, y la gerencia ve en un panel qué llegó y qué respondió la gente.',
+      'El canal de WhatsApp y formularios del grupo. Cinco empresas lo usan para que avisos, encuestas y formularios lleguen al celular de pacientes, estudiantes y trabajadores, conversar con quien responde y ver qué llegó. Un agente de IA que atiende está en pruebas.',
     papel:
-      'Lo concebí, lo diseñé, lo programé y lo puse en producción desde cero, con desarrollo asistido por IA. Soy el único autor de su repositorio: backend .NET, integración con Meta, panel Angular, una API pública para otros sistemas y un servidor MCP para que la gerencia consulte resultados conversando con Claude.',
-    git: { resumen: '19 de 19 commits', nota: 'Único autor del repositorio, del 1 al 27 de octubre de 2026.' },
+      'Lo concebí, lo diseñé, lo programé y lo puse en producción desde cero, con desarrollo asistido por IA. Soy el único autor de su repositorio: backend .NET, integración con Meta, panel Angular, bandeja de conversaciones, una API pública que ya usan cinco sistemas, un servidor MCP para que la gerencia consulte resultados conversando con Claude y el agente de IA que hoy está en pruebas.',
+    git: { resumen: '127 de 127 commits', nota: 'Único autor del repositorio, de octubre a diciembre de 2026.' },
     cifras: [
-      { valor: '1', etiqueta: 'autor en todo el repositorio', fuente: 'git, oct 2026' },
-      { valor: '181', etiqueta: 'pruebas automatizadas con xUnit', fuente: 'repositorio, oct 2026' },
-      { valor: '23', etiqueta: 'herramientas MCP de solo lectura', fuente: 'repositorio, oct 2026' },
-      { valor: '3', etiqueta: 'empresas del grupo lo usan hoy', fuente: 'Conecta, oct 2026' },
+      { valor: '22.000+', etiqueta: 'mensajes de WhatsApp entregados', fuente: 'Conecta, dic 2026' },
+      { valor: '5.200+', etiqueta: 'formularios respondidos', fuente: 'Conecta, dic 2026' },
+      { valor: '1.400+', etiqueta: 'pruebas automatizadas con xUnit', fuente: 'repositorio, dic 2026' },
+      { valor: '5', etiqueta: 'empresas del grupo lo usan hoy', fuente: 'Conecta, dic 2026' },
     ],
     historias: [
+      {
+        titulo: 'Un agente que sabe cuándo no contestar',
+        problema:
+          'Contestar por WhatsApp a toda hora no se sostiene con personas, y un bot que inventa un precio o da un consejo médico hace más daño que no contestar.',
+        solucion:
+          'El agente responde solo con la guía escrita de cada empresa, pregunta cuando algo es ambiguo y pasa a una persona lo que no le toca. Antes de atender clientes trabaja en sombra: propone la respuesta y alguien la revisa.',
+      },
       {
         titulo: 'Meta acepta el mensaje y no lo entrega',
         problema:
@@ -170,8 +186,8 @@ export const PROYECTOS: Proyecto[] = [
       },
     ],
     falta:
-      'La API pública ya está en producción y su primer sistema conectado arranca en noviembre.',
-    stack: ['.NET 8', 'EF Core 8', 'PostgreSQL', 'Angular 17', 'WhatsApp Cloud API', 'MCP · JSON-RPC 2.0', 'xUnit', 'OpenAPI'],
+      'El agente de IA está en pruebas: todavía no atiende clientes. Sale cuando lo aprueben la gerencia y las asesoras que hoy contestan.',
+    stack: ['.NET 8', 'EF Core 8', 'PostgreSQL', 'Angular 22', 'WhatsApp Cloud API', 'Claude API', 'MCP · JSON-RPC 2.0', 'ONNX Runtime', 'xUnit', 'OpenAPI'],
     color: '#dcab2f',
     mapa: { x: 4.8, z: -2.4, ancho: 2.2, fondo: 1.8, alto: 1.5 },
   },
@@ -181,14 +197,14 @@ export const PROYECTOS: Proyecto[] = [
     nombre: 'Estudio de Video',
     nombreLegal: 'AcademiaStudio',
     para: 'AHDO',
-    periodo: 'Sep 2026',
+    periodo: 'Sep – nov 2026',
     autoria: 'desde-cero',
     estado: 'prototipo',
     resumen:
       'El prototipo de un motor para convertir un documento en un video formativo animado. Cada fotograma es una página Angular que se dibuja sola y se fotografía, y FFmpeg une las fotos en un MP4; la voz está en la hoja de ruta. El video es el guion: se corrige editando el guion, no el video.',
     papel:
       'Lo diseñé desde cero y validé el render con una prueba de concepto: 300 fotogramas que se vuelven 10 segundos de video. La lectura de PDF y presentaciones ya está escrita y con pruebas. El guion con IA, la voz y la integración con la plataforma siguen en la hoja de ruta.',
-    git: { resumen: '2 de 2 commits', nota: 'Único autor, septiembre de 2026.' },
+    git: { resumen: '4 de 4 commits', nota: 'Único autor, de septiembre a noviembre de 2026.' },
     cifras: [
       { valor: '300', etiqueta: 'fotogramas en la prueba de render', fuente: 'repositorio, sep 2026' },
       { valor: '~100 ms', etiqueta: 'por fotograma', fuente: 'prueba de render, sep 2026' },
@@ -227,20 +243,20 @@ export const PROYECTOS: Proyecto[] = [
     mundo: 'ocupasalud',
     nombre: 'Ocupasalud',
     para: 'Ocupasalud y otras IPS del grupo',
-    periodo: 'Ago 2025 – oct 2026',
+    periodo: 'Ago 2025 – hoy',
     autoria: 'participacion',
     estado: 'produccion',
     resumen:
       'El sistema con el que varias IPS de salud ocupacional atienden a los trabajadores que envían las empresas: recepción, cola, consultorios, certificados y facturación. Existe desde 2017.',
     papel:
-      'Me encargué de integraciones y flujos en un sistema que construyeron otros desarrolladores. El informe firmado del radiólogo llega solo a la historia del paciente, una IA lee en segundo plano los exámenes en PDF de IPS externas y la encuesta de satisfacción sale por WhatsApp a través de Conecta. En su nueva versión desarrollé el piloto de sincronización con AHDO.',
+      'Me encargué de integraciones y flujos en un sistema que construyeron otros desarrolladores. El informe firmado del radiólogo llega solo a la historia del paciente, una IA lee en segundo plano los exámenes en PDF de IPS externas y la encuesta de satisfacción sale por WhatsApp a través de Conecta. En su nueva versión, la 2.0, trabajo en equipo: construí la operación de turnos, el traslado entre sedes, el preregistro por WhatsApp y la lectura de exámenes con IA.',
     git: {
-      resumen: '27 commits míos en el sistema actual',
-      nota: 'En la versión 2.0, 2 commits: el piloto de sincronización, todavía sin fusionar.',
+      resumen: 'Más de 100 commits míos',
+      nota: 'Unos 30 en el sistema actual y más de 75 en la versión 2.0, todos integrados con revisión de otro desarrollador.',
     },
     cifras: [
-      { valor: '27', etiqueta: 'commits en el sistema actual', fuente: 'git, oct 2026' },
-      { valor: '3', etiqueta: 'integraciones construidas', fuente: 'git, oct 2026' },
+      { valor: '75+', etiqueta: 'commits integrados en la versión 2.0', fuente: 'git, dic 2026' },
+      { valor: '3', etiqueta: 'integraciones en el sistema actual', fuente: 'git, oct 2026' },
     ],
     historias: [
       {
@@ -262,11 +278,11 @@ export const PROYECTOS: Proyecto[] = [
         problema:
           'AHDO y la nueva versión de Ocupasalud tienen los mismos clientes en bases distintas, con identificadores distintos, y ninguna puede depender de que la otra esté arriba.',
         solucion:
-          'Cada cambio se escribe en una bandeja de salida dentro de la misma transacción y viaja cifrado por Kafka. Los conflictos van a revisión. Es un piloto: probado y sin fusionar.',
+          'Cada cambio se escribe en una bandeja de salida dentro de la misma transacción y viaja cifrado por Kafka. Los conflictos van a revisión. Es un piloto: integrado en la 2.0 y apagado por configuración.',
       },
     ],
-    falta: 'El piloto de sincronización con la nueva versión no está fusionado ni en producción.',
-    stack: ['ASP.NET Web API', 'SQL Server', 'Hangfire', 'Claude API', 'Webhooks', 'Kafka (piloto)', '.NET 10 (versión 2.0)'],
+    falta: 'La versión 2.0 está desplegada y en pruebas; la atención diaria sigue en el sistema actual. La sincronización con AHDO sigue apagada.',
+    stack: ['ASP.NET Web API', 'SQL Server', 'Hangfire', 'Claude API', 'Webhooks', 'Kafka (piloto)', '.NET 10 y Angular (versión 2.0)'],
     color: '#0077bd',
     mapa: { x: 5.2, z: 2.9, ancho: 2.8, fondo: 2.2, alto: 1.7 },
   },
@@ -375,7 +391,7 @@ export const PROYECTOS: Proyecto[] = [
           'La conexión resuelve el destino y rechaza la red de metadatos en el momento de abrir el socket, así que tampoco la burlan una redirección ni un dominio disfrazado.',
       },
     ],
-    falta: 'Está desplegado, pero las plataformas todavía no lo consumen.',
+    falta: 'Ocupasalud 2.0 ya tiene funciones que lo llaman, hechas por el equipo. AHDO todavía no lo usa.',
     stack: ['.NET 10', 'Blazor', 'Microsoft Agent Framework', 'Claude', 'PostgreSQL', 'IIS'],
     color: '#8b93ff',
     mapa: { x: 1.4, z: 4.3, ancho: 1.6, fondo: 1.4, alto: 1 },
@@ -388,7 +404,7 @@ export const ENLACES: { de: ProyectoId; a: ProyectoId; tipo: 'activo' | 'planead
   { de: 'ahdo', a: 'ocupasalud', tipo: 'planeado', nota: 'Sincronización por Kafka (piloto)' },
   { de: 'estudio', a: 'ahdo', tipo: 'planeado', nota: 'Clases en video (hoja de ruta)' },
   { de: 'backbone', a: 'ahdo', tipo: 'planeado', nota: 'Asistente de IA (por conectar)' },
-  { de: 'backbone', a: 'ocupasalud', tipo: 'planeado', nota: 'Asistente de IA (por conectar)' },
+  { de: 'backbone', a: 'ocupasalud', tipo: 'planeado', nota: 'Asistente de IA (en pruebas)' },
 ];
 
 export const buscarProyecto = (id: string): Proyecto | undefined => PROYECTOS.find((p) => p.id === id);

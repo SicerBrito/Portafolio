@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sicerbrito.dev/sitemap.xml

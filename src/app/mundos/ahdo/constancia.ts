@@ -32,6 +32,6 @@ export class AhdoConstancia {
   protected readonly cifraControllers = computed(() => this.proyecto().cifras.find((c) => c.etiqueta.includes('controllers')));
   protected readonly stack = computed(() => this.proyecto().stack.map((nombre) => ({ nombre, icono: ICONO_STACK[nombre] ?? null })));
 
-  /** 91 controllers hoy: los primeros 21 son los que había al llegar (git, oct 2026). */
-  protected readonly controllers = Array.from({ length: 91 }, (_, i) => i < 21);
+  /** 104 controllers hoy: los primeros 21 son los que había al llegar (git, dic 2026). */
+  protected readonly controllers = Array.from({ length: 104 }, (_, i) => i < 21);
 }

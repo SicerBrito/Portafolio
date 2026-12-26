@@ -376,7 +376,7 @@ export const MODULOS: ModuloMapa[] = [
   {
     id: 'sincronizacion',
     nombre: 'Sincronización con la nueva plataforma del grupo',
-    detalle: 'Clientes y terceros compartidos por Kafka. Es un piloto: probado, todavía no en producción.',
+    detalle: 'Clientes y terceros compartidos por Kafka. Es un piloto: integrado y todavía apagado.',
     empresas: ['ocupasalud'],
     autoria: 'construi',
     piloto: true,

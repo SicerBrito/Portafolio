@@ -1,9 +1,11 @@
 import { Component, DOCUMENT, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { ActivationEnd, Router, RouterOutlet } from '@angular/router';
+import { ActivationEnd, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Cabecera } from './ui/cabecera';
 import { Pie } from './ui/pie';
+import { Idioma, idiomaDe } from './core/idioma';
 import { Movimiento } from './core/movimiento';
+import { Seo } from './core/seo';
 import { precalentarGsap } from './core/gsap';
 import { esperarLibre, permitePrecarga, trasCarga } from './core/carga';
 import { routes, type Precalentar } from './app.routes';
@@ -15,7 +17,18 @@ import { routes, type Precalentar } from './app.routes';
   styleUrl: './app.scss',
 })
 export class App {
+  protected readonly idioma = inject(Idioma).actual;
+
   constructor() {
+    const router = inject(Router);
+    const seo = inject(Seo);
+    // También en el prerenderizado: de aquí salen la canónica y la vista previa de cada página.
+    router.events.subscribe((evento) => {
+      if (!(evento instanceof NavigationEnd)) return;
+      this.idioma.set(idiomaDe(evento.urlAfterRedirects));
+      seo.aplicar(evento.urlAfterRedirects);
+    });
+
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     const documento = inject(DOCUMENT);
     const raiz = documento.documentElement;
@@ -33,7 +46,7 @@ export class App {
     // (ya con el código de la ruta listo), no cuando el componente termina de pintarse: así la
     // animación llega antes. Con movimiento reducido no se anima nada, así que no se pide.
     const movimiento = inject(Movimiento);
-    inject(Router).events.subscribe((evento) => {
+    router.events.subscribe((evento) => {
       if (!(evento instanceof ActivationEnd) || movimiento.reducido()) return;
       const pista = evento.snapshot.data['precalentar'] as Precalentar | undefined;
       if (pista?.gsap) precalentarGsap({ splitText: pista.splitText });

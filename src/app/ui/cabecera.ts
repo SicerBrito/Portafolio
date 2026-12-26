@@ -1,28 +1,42 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Idioma } from '../core/idioma';
 import { Mundo } from '../core/mundo';
 import { PROYECTOS } from '../contenido/proyectos';
+
+const TEXTOS = {
+  es: {
+    base: '/',
+    rotulo: 'Secciones',
+    menu: 'Menú',
+    proyectos: 'Proyectos',
+    servicios: 'Servicios',
+    metodo: 'Cómo trabajo',
+    trayectoria: 'Trayectoria',
+    contacto: 'Contacto',
+    otro: { ruta: '/en', lang: 'en', nombre: 'English' },
+  },
+  en: {
+    base: '/en',
+    rotulo: 'Sections',
+    menu: 'Menu',
+    proyectos: 'Projects',
+    servicios: 'Services',
+    metodo: 'How I work',
+    trayectoria: 'Experience',
+    contacto: 'Contact',
+    otro: { ruta: '/', lang: 'es', nombre: 'Español' },
+  },
+};
 
 @Component({
   selector: 'app-cabecera',
   imports: [RouterLink],
-  template: `
-    <header class="cabecera">
-      <div class="wrap fila">
-        <a class="marca" routerLink="/">Sicer Brito</a>
-        @if (enMundo()) {
-          <span class="mundo label" aria-live="polite">Mundo · {{ enMundo() }}</span>
-        }
-        <nav class="nav" aria-label="Secciones">
-          <a routerLink="/" fragment="proyectos">Proyectos</a>
-          <a routerLink="/servicios">Servicios</a>
-          <a routerLink="/" fragment="metodo">Cómo trabajo</a>
-          <a routerLink="/" fragment="trayectoria">Trayectoria</a>
-          <a class="nav-cta" routerLink="/" fragment="contacto">Contacto</a>
-        </nav>
-      </div>
-    </header>
-  `,
+  host: {
+    '(document:keydown.escape)': 'abierto.set(false)',
+    '(document:pointerdown)': 'tocarFuera($event)',
+  },
+  templateUrl: './cabecera.html',
   styles: `
     :host {
       display: block;
@@ -92,9 +106,15 @@ import { PROYECTOS } from '../contenido/proyectos';
     }
     .nav {
       margin-left: auto;
+    }
+    .nav,
+    .secciones {
       display: flex;
       align-items: center;
       gap: 22px;
+    }
+    .menu-boton {
+      display: none;
     }
     .nav a {
       font-family: var(--font-mono);
@@ -117,21 +137,89 @@ import { PROYECTOS } from '../contenido/proyectos';
       color: var(--on-signal);
     }
     @media (max-width: 760px) {
-      .nav a:not(.nav-cta) {
-        display: none;
+      .fila {
+        gap: 12px;
       }
       .mundo {
         display: none;
+      }
+      /* El menú baja de la cabecera como una persiana. */
+      .secciones {
+        position: absolute;
+        inset: 100% 0 auto;
+        display: grid;
+        gap: 0;
+        padding: 8px 16px 20px;
+        background: var(--bg);
+        border-block: 1px solid var(--line);
+        visibility: hidden;
+        clip-path: inset(0 0 100%);
+        transition:
+          clip-path 320ms var(--ease-out),
+          visibility 0s 320ms;
+      }
+      .secciones.abierto {
+        visibility: visible;
+        clip-path: inset(0);
+        transition: clip-path 320ms var(--ease-out);
+      }
+      .secciones a {
+        padding-block: 15px;
+        border-bottom: 1px solid var(--line);
+        font-size: 1rem;
+        color: var(--ink);
+      }
+      .secciones a:last-child {
+        border-bottom: 0;
+      }
+      .menu-boton {
+        display: grid;
+        place-content: center;
+        gap: 7px;
+        width: 44px;
+        height: 44px;
+        margin-right: -10px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .menu-boton span {
+        width: 24px;
+        height: 2px;
+        background: var(--ink);
+        transition: transform 260ms var(--ease-out);
+      }
+      .menu-boton[aria-expanded='true'] span:first-child {
+        transform: translateY(4.5px) rotate(45deg);
+      }
+      .menu-boton[aria-expanded='true'] span:last-child {
+        transform: translateY(-4.5px) rotate(-45deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .secciones,
+      .secciones.abierto,
+      .menu-boton span {
+        transition: none;
       }
     }
   `,
 })
 export class Cabecera {
   private readonly mundo = inject(Mundo);
+  private readonly idioma = inject(Idioma).actual;
+  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly textos = computed(() => TEXTOS[this.idioma()]);
+  /** Solo cuenta en el celular: en pantallas anchas las secciones siempre están a la vista. */
+  protected readonly abierto = signal(false);
   protected readonly enMundo = computed(() => {
     const actual = this.mundo.actual();
     if (actual === 'planta') return null;
-    
     return PROYECTOS.find((p) => p.mundo === actual)?.nombre ?? null;
   });
+
+  protected tocarFuera(evento: Event): void {
+    if (this.abierto() && !this.anfitrion.contains(evento.target as Node)) this.abierto.set(false);
+  }
 }

@@ -16,16 +16,16 @@ export interface PasoRecorrido {
 
 export const PASOS: PasoRecorrido[] = [
   {
-    titulo: 'Tres nodos, tres empresas',
+    titulo: 'Tres nodos, un canal',
     texto:
-      'El logo de Conecta son tres nodos: las empresas del grupo, unidas por un mismo canal. Hoy lo usan tres: Ocupasalud, Ocupasalud Bogotá y Autoaprender. Conecta queda en el centro: tiene el número de WhatsApp, el cupo y el acceso a Meta, y reparte. Bogotá entró como empresa propia porque tiene su propia base.',
+      'El logo de Conecta son tres nodos: las empresas del grupo, unidas por un mismo canal. Empezó con tres y hoy lo usan cinco: Ocupasalud, Ocupasalud Bogotá, Autoaprender, AHDO y Transfors. Conecta queda en el centro: tiene el número de WhatsApp, el cupo y el acceso a Meta, y reparte.',
     momento: 0.22,
     desde: 0,
   },
   {
     titulo: 'Un sistema pide el mensaje',
     texto:
-      'Cada sistema se identifica con su propia llave y solo usa sus plantillas permitidas. Si el mismo pedido llega dos veces, Conecta no lo repite. Esta API pública se hizo en un día y traduce los rechazos de Meta a códigos estables. Su primer sistema conectado arranca en noviembre.',
+      'Cada sistema se identifica con su propia llave y solo usa sus plantillas permitidas. Si el mismo pedido llega dos veces, Conecta no lo repite. La primera versión de esta API pública se hizo en un día y traduce los rechazos de Meta a códigos estables. Hoy envían por aquí cinco sistemas.',
     momento: 0.4,
     desde: 0.27,
   },
@@ -223,6 +223,6 @@ export const CONVERSACIONES: Conversacion[] = [
 
 /** Pendientes reales (proyectos.ts e investigacion/30_proyecto-conecta.md). */
 export const PENDIENTES: string[] = [
-  'La API pública ya está en producción. Su primer sistema conectado arranca en noviembre.',
-  'Un número de WhatsApp propio por empresa y un asistente que responda, también en Facebook e Instagram, son etapas que no han empezado.',
+  'El agente de IA todavía no atiende clientes. Lo encienden la gerencia y las asesoras que hoy contestan, cuando sus respuestas las convenzan.',
+  'Facebook, Instagram y un número de WhatsApp propio por empresa ya están construidos. Falta la aprobación de Meta para encenderlos.',
 ];

@@ -25,7 +25,7 @@ export const BITACORA: EntradaBitacora[] = [
   { id: 'bb-despliegue', cuando: 'Jueves 22, en la noche', titulo: 'Despliegue y prueba desde afuera', de: 'mio' },
   { id: 'bb-autoria', cuando: 'Según git, al 22 de octubre', titulo: 'Quién hizo qué', de: 'nadie' },
   // Fecha de corte de la investigación: "hoy" envejece mal en un portafolio.
-  { id: 'bb-hoy', cuando: 'Al 27 de octubre', titulo: 'Lo que todavía falta', de: 'nadie' },
+  { id: 'bb-hoy', cuando: 'Al 25 de diciembre', titulo: 'Lo que todavía falta', de: 'nadie' },
 ];
 
 /**
@@ -229,5 +229,5 @@ export const ESTADO_HOY = [
   { que: 'Panel', estado: 'Desplegado', bien: true },
   { que: 'API del agente', estado: 'Desplegada y cerrada sin llave', bien: true },
   { que: 'AHDO', estado: 'Sin conectar', bien: false },
-  { que: 'Ocupasalud 2.0', estado: 'Sin conectar', bien: false },
+  { que: 'Ocupasalud 2.0', estado: 'Conectada, en pruebas', bien: true },
 ];

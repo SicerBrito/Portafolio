@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { Idioma } from '../core/idioma';
 import { ETIQUETA_ESTADO, SELLO_AUTORIA, type Estado, type TipoAutoria } from '../contenido/proyectos';
 
 /** Sello de autoría y estado: lo que dice git, a la vista. */
@@ -73,10 +74,11 @@ export class Sello {
   readonly autoria = input.required<TipoAutoria>();
   readonly estado = input<Estado>();
 
-  protected readonly autoriaTexto = computed(() => SELLO_AUTORIA[this.autoria()]);
+  private readonly idioma = inject(Idioma).actual;
+  protected readonly autoriaTexto = computed(() => SELLO_AUTORIA[this.idioma()][this.autoria()]);
   protected readonly estadoTexto = computed(() => {
     const e = this.estado();
-    return e ? ETIQUETA_ESTADO[e] : '';
+    return e ? ETIQUETA_ESTADO[this.idioma()][e] : '';
   });
   protected readonly lleno = computed(() => this.autoria() === 'desde-cero' || this.autoria() === 'principal');
 }
