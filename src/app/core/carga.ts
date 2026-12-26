@@ -74,6 +74,16 @@ export function esperarLibre(tope = TOPE_LIBRE): Promise<void> {
   return new Promise((resolver) => cuandoLibre(resolver, tope));
 }
 
+/**
+ * Le devuelve el turno al navegador (pintar, atender un toque) y sigue en una tarea nueva. Sirve
+ * para partir un trabajo largo en pedazos que no congelen la página.
+ */
+export function cederTurno(): Promise<void> {
+  const planificador = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (typeof planificador?.yield === 'function') return planificador.yield();
+  return new Promise((resolver) => setTimeout(resolver, 0));
+}
+
 let promesaCarga: Promise<void> | null = null;
 
 /** Se resuelve después del evento `load` de la página (o ya, si ocurrió). */

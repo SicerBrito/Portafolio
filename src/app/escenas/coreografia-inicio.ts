@@ -1,3 +1,4 @@
+import { cederTurno } from '../core/carga';
 import type { ClaseSplitText, Gsap } from '../core/gsap';
 
 /**
@@ -48,17 +49,26 @@ export function crearCoreografia(op: OpcionesCoreografia): CoreografiaInicio {
   const escenario = crearEscenario();
   limpiezas.push(() => escenario.destruir());
 
-  const contexto = gsap.context(() => {
-    // Primero lo que mide (ScrollTrigger), después lo que escribe: así no se fuerzan layouts.
-    limpiezas.push(bandaConInercia(raiz));
-    progresoMetodo(raiz);
-    cifrasQueCuentan(raiz, escenario, op.numero);
-    ciudadQueCrece(raiz, escenario);
-    pasosDelMetodo(raiz, escenario);
-    trayectoriaQueEntra(raiz, escenario);
-    limpiezas.push(fichaFlotante(raiz));
-  }, raiz);
-  limpiezas.push(titulosAlAcercarse(raiz, escenario, contexto));
+  const contexto = gsap.context(() => undefined, raiz);
+  // Primero lo que mide (ScrollTrigger), después lo que escribe: así no se fuerzan layouts.
+  // Cada paso va en su propia tarea: todos juntos congelaban un celular más de 0,1 s.
+  const pasos: Array<() => void> = [
+    () => limpiezas.push(bandaConInercia(raiz)),
+    () => progresoMetodo(raiz),
+    () => cifrasQueCuentan(raiz, escenario, op.numero),
+    () => ciudadQueCrece(raiz, escenario),
+    () => pasosDelMetodo(raiz, escenario),
+    () => trayectoriaQueEntra(raiz, escenario),
+    () => limpiezas.push(fichaFlotante(raiz)),
+  ];
+  void (async () => {
+    for (const paso of pasos) {
+      if (!vivo) return;
+      contexto.add(paso);
+      await cederTurno();
+    }
+    if (vivo) limpiezas.push(titulosAlAcercarse(raiz, escenario, contexto));
+  })();
 
   // Las fuentes cambian la altura de las líneas: se recalcula cuando terminan de cargar. Si ya
   // cargaron (lo normal cuando GSAP llega), las posiciones recién medidas sirven y no se
@@ -104,16 +114,35 @@ interface Escenario {
  * scroll, sin medir posiciones ni recalcularlas al cambiar el tamaño de la página.
  */
 function crearEscenario(): Escenario {
-  const estados = new Map<Element, { aparicion: Aparicion; armada: boolean }>();
+  const estados = new Map<Element, { aparicion: Aparicion; armada: boolean; fuera: boolean }>();
+
+  // Al arrancar, casi toda la página está fuera de la ventana y habría que esconderla de un golpe:
+  // se hace de a uno por tarea. Si mientras espera su turno el elemento entró, ya no se esconde.
+  const porOcultar = new Set<Element>();
+  let ocultando = false;
+  const ocultarDeAUno = async (): Promise<void> => {
+    if (ocultando) return;
+    ocultando = true;
+    for (const el of porOcultar) {
+      porOcultar.delete(el);
+      const s = estados.get(el);
+      if (!s?.fuera || s.armada) continue;
+      s.armada = true;
+      s.aparicion.ocultar();
+      await cederTurno();
+    }
+    ocultando = false;
+  };
 
   // Se crea primero para que, en un mismo cuadro, su aviso llegue antes que el de las zonas.
   const ventana = new IntersectionObserver((entradas) => {
     for (const e of entradas) {
       const s = estados.get(e.target);
-      if (!s || e.isIntersecting || s.armada) continue;
-      s.armada = true;
-      s.aparicion.ocultar();
+      if (!s) continue;
+      s.fuera = !e.isIntersecting;
+      if (s.fuera && !s.armada) porOcultar.add(e.target);
     }
+    void ocultarDeAUno();
   });
 
   const zonas = new Map<number, IntersectionObserver>();
@@ -140,7 +169,7 @@ function crearEscenario(): Escenario {
     agregar(disparador, aparicion, inicio) {
       // Empieza sin armar: si ya está a la vista no se esconde; si está fuera, la ventana lo
       // esconde en su primer aviso y queda listo para entrar.
-      estados.set(disparador, { aparicion, armada: false });
+      estados.set(disparador, { aparicion, armada: false, fuera: false });
       ventana.observe(disparador);
       zona(inicio).observe(disparador);
     },
@@ -148,6 +177,7 @@ function crearEscenario(): Escenario {
       ventana.disconnect();
       zonas.forEach((io) => io.disconnect());
       estados.clear();
+      porOcultar.clear();
     },
   };
 }

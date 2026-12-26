@@ -189,7 +189,11 @@ h1 {
     }
   }
 
-  .bajada,
+  // La bajada sube sin desvanecerse: es el texto más grande del celular y se lee desde el primer pintado.
+  .bajada {
+    animation: subir-visible 0.8s var(--ease-out) both;
+  }
+
   .acciones,
   .estado-vivo {
     animation: entrar-de-abajo 0.8s var(--ease-out) var(--retraso-bajada) both;
@@ -225,6 +229,12 @@ h1 {
     opacity: 0;
     visibility: hidden;
     transform: translateX(-16px);
+  }
+}
+
+@keyframes subir-visible {
+  from {
+    transform: translateY(24px);
   }
 }
 

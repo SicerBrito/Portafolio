@@ -20,7 +20,8 @@ export interface ColoresSemitono {
 
 export interface OpcionesSemitono {
   lienzo: HTMLCanvasElement;
-  imagen: HTMLImageElement; // ya cargada
+  /** La foto ya cargada. Mejor como ImageBitmap: viene decodificada y no frena el hilo principal. */
+  imagen: HTMLImageElement | ImageBitmap;
   colores: () => ColoresSemitono;
   reducido: boolean;
   paso?: number; // separación de la retícula en px CSS; por defecto ≈ ancho/74, mínimo 4
@@ -136,7 +137,7 @@ function crearRatos(): { siguiente(tarea: () => void): void; cancelar(): void } 
  * un lienzo nuevo: el que se está mostrando sigue igual hasta que este termina.
  */
 function prepararFotoEnRatos(
-  imagen: HTMLImageElement,
+  imagen: HTMLImageElement | ImageBitmap,
   w: number,
   h: number,
   sombra: [number, number, number],
@@ -391,8 +392,8 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
   /** Reconstruye la retícula del semitono (solo al redimensionar o cambiar colores). */
   function muestrear(): void {
     n = 0;
-    const iw = imagen.naturalWidth || imagen.width;
-    const ih = imagen.naturalHeight || imagen.height;
+    const iw = 'naturalWidth' in imagen ? imagen.naturalWidth : imagen.width;
+    const ih = 'naturalHeight' in imagen ? imagen.naturalHeight : imagen.height;
     if (iw <= 0 || ih <= 0 || ancho <= 0 || alto <= 0) return;
 
     const escala = Math.min(ancho / iw, alto / ih);

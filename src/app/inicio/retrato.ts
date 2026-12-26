@@ -114,6 +114,7 @@ export class Retrato {
   protected readonly baseOculta = signal(false);
   protected readonly lienzoVisible = signal(false);
   private escena: EscenaSemitono | null = null;
+  private mapa: ImageBitmap | null = null;
 
   constructor() {
     const destruccion = inject(DestroyRef);
@@ -122,6 +123,7 @@ export class Retrato {
     destruccion.onDestroy(() => {
       vivo = false;
       this.escena?.destruir();
+      this.mapa?.close();
     });
 
     // El código del efecto se pide ya, mientras se hidrata, y no después del primer render.
@@ -149,14 +151,23 @@ export class Retrato {
           imagen.addEventListener('load', () => listo(), { once: true });
           imagen.addEventListener('error', () => fallo(), { once: true });
         });
-        const { crearSemitono } = await modulo!;
-        if (!vivo) return;
+        // La foto se decodifica fuera del hilo principal: dibujada directo desde el <img>, el
+        // primer drawImage la decodificaba ahí mismo y en un celular congelaba la página ~0,3 s.
+        const [{ crearSemitono }, mapa] = await Promise.all([
+          modulo!,
+          createImageBitmap(imagen).catch(() => null),
+        ]);
+        if (!vivo) {
+          mapa?.close();
+          return;
+        }
+        this.mapa = mapa;
         // Red lenta: el JS llegó cuando la foto ya se veía entera. La entrada no la esconde para
         // rehacerla: los puntos llegan encima de la foto y la foto pasa al duotono al revelarse.
         const sobreLaFoto = primeraCarga && !reducido && this.fotoYaVista(imagen);
         this.escena = crearSemitono({
           lienzo: this.lienzo().nativeElement,
-          imagen,
+          imagen: mapa ?? imagen,
           colores: () => {
             const css = getComputedStyle(this.raiz);
             const token = (n: string) => css.getPropertyValue(n).trim();
