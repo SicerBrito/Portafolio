@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { margenAnticipado } from '../core/carga';
 import { Movimiento } from '../core/movimiento';
 import { Orientacion } from '../core/orientacion';
 import { ENLACES, PROYECTOS, type Proyecto, type TipoAutoria } from '../contenido/proyectos';
@@ -50,6 +51,8 @@ export class MapaEcosistema {
 
   private escena: EscenaEcosistema | null = null;
   private etiquetas = new Map<string, HTMLElement>();
+  /** Lo último escrito en cada etiqueta, para no reescribir estilos que no cambiaron. */
+  private escritas = new Map<string, string>();
   private entrando = false;
 
   constructor() {
@@ -62,7 +65,9 @@ export class MapaEcosistema {
 
     afterNextRender(() => {
       const escenario = this.escenario().nativeElement;
-      // three.js pesa: se descarga solo cuando el mapa se acerca a la pantalla.
+      // three.js pesa: se descarga solo cuando el mapa se acerca a la pantalla. En 3G o peor la
+      // descarga tarda segundos, así que se pide con más anticipación (1,25 pantallas): el 3D
+      // llega antes que el visitante y el cambio de la lista al mapa no ocurre a la vista.
       const observador = new IntersectionObserver(
         async (entradas) => {
           if (!entradas.some((e) => e.isIntersecting)) return;
@@ -92,7 +97,7 @@ export class MapaEcosistema {
             // Sin WebGL el mapa queda como lista de enlaces: nada importante depende del 3D.
           }
         },
-        { rootMargin: '250px' },
+        { rootMargin: margenAnticipado(250) },
       );
       observador.observe(escenario);
       destruccion.onDestroy(() => observador.disconnect());
@@ -136,8 +141,13 @@ export class MapaEcosistema {
     for (const [id, p] of Object.entries(pos)) {
       const el = this.etiquetas.get(id);
       if (!el) continue;
+      const x = p.x.toFixed(1);
+      const y = p.y.toFixed(1);
+      const clave = `${p.visible ? 1 : 0}|${x}|${y}`;
+      if (this.escritas.get(id) === clave) continue;
+      this.escritas.set(id, clave);
       el.style.visibility = p.visible ? 'visible' : 'hidden';
-      el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
+      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   }
 

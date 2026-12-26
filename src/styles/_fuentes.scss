@@ -1,0 +1,67 @@
+// Fuentes del sitio: catálogo, rutas estables y reglas. Este archivo no genera CSS; solo documenta.
+//
+// DÓNDE VIVEN
+// - Archivos: public/fuentes/<familia>-<peso>.woff2, servidos en /fuentes/<familia>-<peso>.woff2.
+//   Son el subconjunto "latin" de @fontsource 5.3.0 (latín básico, Latin-1 y la puntuación
+//   general), copiados tal cual: mismas fuentes, mismos glifos, mismas funciones OpenType.
+// - Los @font-face están en línea en src/index.html, no en styles.scss, por dos motivos:
+//   1. styles.css se carga asíncrono y con prioridad mínima. Mientras no llega, ninguna fuente
+//      existe para el navegador: en 3G las fuentes empezaban a bajar a los 3 s.
+//   2. Beasties (el que extrae el CSS crítico) no puede llevarse los @font-face al HTML porque
+//      el sitio nombra las familias con variables (var(--font-display)) y él no las resuelve.
+//   En línea, cada fuente se pide apenas la usa el primer pintado, en cualquier página.
+//
+// CATÁLOGO: /fuentes/<archivo>.woff2
+//   Barlow Condensed  barlow-condensed-700, barlow-condensed-800
+//                     La casa: marca de la cabecera (800, en todas las páginas), H1 de portada y
+//                     servicios (800), botones .btn (700). En Prevent, sus cifras.
+//   Barlow            barlow-400, barlow-500, barlow-600
+//                     La casa: texto (la bajada de portada y servicios es su LCP, en 400).
+//   IBM Plex Mono     ibm-plex-mono-400, ibm-plex-mono-500
+//                     La casa: navegación de la cabecera (400, en todas), etiquetas .label (400),
+//                     sello de autoría (500). En Backbone, su monoespaciada.
+//   Space Grotesk     space-grotesk-500, space-grotesk-700     Conecta: títulos.
+//   DM Sans           dm-sans-400, dm-sans-500, dm-sans-700    Conecta: texto.
+//   Poppins           poppins-400, poppins-600, poppins-700
+//                     Cuality (el texto curvo del sello, su LCP, va en 600), Prevent y los títulos
+//                     de Ocupasalud.
+//   Inter             inter-400, inter-600, inter-700           AHDO, Ocupasalud y Backbone.
+//
+// PRECARGAS
+// - src/index.html precarga en todas las páginas Barlow Condensed 800 e IBM Plex Mono 400 (la
+//   cabecera), y fuera de /proyectos/ también Barlow 400 y Barlow Condensed 700 (bajada y botones).
+// - Para precargar la fuente de un mundo, en su ruta, usar exactamente:
+//     <link rel="preload" href="/fuentes/inter-700.woff2" as="font" type="font/woff2" crossorigin>
+//   Con crossorigin y la misma URL; si no, el navegador la baja dos veces.
+// - Precargar solo lo que se ve en el primer pantallazo de esa ruta: lo demás compite con lo
+//   crítico.
+//
+// CACHÉ
+// - public/_headers sirve /fuentes/* con un año e immutable. Si un archivo cambia, cambia
+//   también su nombre (por ejemplo inter-700-v2.woff2), o los que ya lo tienen seguirán con el
+//   viejo un año.
+//
+// FUENTES DE RESPALDO CON MÉTRICAS
+// - Cada familia tiene caras "<familia> Respaldo" (Arial, Arial Narrow en Barlow Condensed,
+//   Courier New en Plex Mono) y "<familia> Respaldo Roboto" (Android), con size-adjust y
+//   ascent/descent/line-gap-override. Mientras llega la fuente web, el texto ocupa casi lo mismo y
+//   al cambiar no se reacomoda.
+// - size-adjust sale del ancho medio de cada fuente sobre el texto real de las 9 rutas
+//   (frecuencia de caracteres del HTML prerenderizado; en mayúsculas para Barlow Condensed y
+//   Plex Mono, que casi siempre van así); los override salen de la tabla hhea de la fuente web,
+//   divididos por size-adjust. Se calcularon con fontTools contra arial.ttf, arialbd.ttf,
+//   ARIALNB.TTF, cour.ttf, Roboto-Regular.ttf y Roboto-Bold.ttf.
+// - Las pilas que las usan: --font-display, --font-body y --font-mono en styles.scss, y las
+//   fuentes de cada mundo en styles/mundos/_<id>.scss. Una familia nueva necesita sus caras de
+//   respaldo en index.html y su nombre en la pila, justo después de la fuente web.
+// - Cada cara de respaldo lleva unicode-range con exactamente los caracteres que trae la fuente
+//   web de su familia (el cmap del archivo). Lo que la fuente web no tiene (← → ↗, por ejemplo)
+//   se salta el respaldo encogido y cae en la misma fuente del sistema que antes de autoalojar
+//   (Arial Narrow, Segoe UI, Consolas…), al mismo tamaño de siempre. Sin el rango, las flechas
+//   salían con el size-adjust del respaldo: hasta un 30 % más chicas en los títulos.
+//   Si se cambia un archivo de /fuentes, regenerar el rango de su familia.
+//
+// SIN RECORTE A MEDIDA
+// - No se recortaron más allá de "latin": hay campos donde el visitante escribe (formularios de
+//   las demostraciones), viene la versión en inglés y el sitio usa funciones OpenType como las
+//   cifras tabulares. Un recorte a los caracteres de hoy podría dejar letras en otra fuente.

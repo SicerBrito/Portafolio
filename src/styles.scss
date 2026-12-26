@@ -37,9 +37,14 @@
   --retrato-luz: #e4dfff;
   --retrato-punto: #aaaaff;
 
-  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
-  --font-body: 'Barlow', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  /* Detrás de cada fuente web va su respaldo con métricas ajustadas (caras en src/index.html,
+     explicación en styles/_fuentes.scss): mientras llega, el texto ocupa lo mismo. */
+  --font-display:
+    'Barlow Condensed', 'Barlow Condensed Respaldo Narrow', 'Barlow Condensed Respaldo',
+    'Barlow Condensed Respaldo Roboto', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --font-body: 'Barlow', 'Barlow Respaldo', 'Barlow Respaldo Roboto', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:
+    'IBM Plex Mono', 'IBM Plex Mono Respaldo', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --fs-label: 0.8125rem;
   --fs-body: 1.0625rem;
@@ -182,19 +187,9 @@ p {
   }
 }
 
-/* Entrada de la portada: index.html pone .anima en la primera carga (si no hay movimiento
-   reducido) y lo marcado con data-intro espera a que la coreografía lo revele. Si el JS no
-   llega, a los 2,6 s aparece solo: el contenido nunca depende de la animación. */
-html.anima [data-intro] {
-  visibility: hidden;
-  animation: revelar-intro 0s 2.6s forwards;
-}
-
-@keyframes revelar-intro {
-  to {
-    visibility: visible;
-  }
-}
+/* Entrada de la portada: la regla de html.anima [data-intro] vive en el <style> en línea de
+   src/index.html, junto al script que pone .anima. Aquí, en el CSS asíncrono, llegaba tarde: el
+   titular se veía, se escondía al llegar este archivo y volvía a aparecer. */
 
 .solo-lectores {
   position: absolute;

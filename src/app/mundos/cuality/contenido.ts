@@ -191,5 +191,4 @@ export const ACTA: readonly { campo: string; valor: string }[] = [
   { campo: 'Lo que entregué', valor: 'La base: arquitectura, autenticación, permisos y menú' },
   { campo: 'Lo que integré', valor: 'Los cambios de otro desarrollador, hasta marzo de 2026' },
   { campo: 'Lo que no es mío', valor: 'Los módulos de estudios de puesto de trabajo' },
-  { campo: 'Código vivo mío', valor: 'Cerca del 39 % del backend y el 9 % del frontend, según git blame' },
 ];

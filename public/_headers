@@ -1,0 +1,49 @@
+# Caché de los recursos estáticos en Cloudflare (Workers Static Assets).
+# Sintaxis: https://developers.cloudflare.com/workers/static-assets/headers/
+# - Un solo * por patrón; casa con cualquier cosa, también en medio del nombre.
+# - Si dos reglas ponen Cache-Control, los valores se juntan con coma: ninguna regla de aquí se
+#   pisa con otra.
+# - No aplica a respuestas generadas por código del Worker (este sitio no tiene).
+# Sin esto, todo salía con "public, max-age=0, must-revalidate": en cada visita el navegador
+# volvía a preguntar por cada archivo, en cascada.
+
+# JS y CSS del build: el nombre lleva el hash del contenido (outputHashing "all"), así que un
+# archivo nunca cambia; si cambia el código, cambia el nombre.
+/main-*
+  Cache-Control: public, max-age=31536000, immutable
+/chunk-*
+  Cache-Control: public, max-age=31536000, immutable
+/polyfills-*
+  Cache-Control: public, max-age=31536000, immutable
+/worker-*
+  Cache-Control: public, max-age=31536000, immutable
+/styles-*
+  Cache-Control: public, max-age=31536000, immutable
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fuentes autoalojadas (public/fuentes). Nombre estable, no hash: si un archivo cambia, cambia
+# también su nombre (ver src/styles/_fuentes.scss).
+/fuentes/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Imágenes con nombre estable: una semana sin preguntar y un día más sirviendo la copia mientras
+# revalida por detrás. Si se reemplaza una imagen con el mismo nombre, quien ya la tenía la ve a
+# más tardar en una semana.
+/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/marcas/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/favicon.ico
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# HTML: sin caché del navegador. Siempre revalida (304 si no cambió) y cada despliegue se ve al
+# instante; Cloudflare lo sirve desde el borde igual.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+/servicios/*
+  Cache-Control: public, max-age=0, must-revalidate
+/proyectos/*
+  Cache-Control: public, max-age=0, must-revalidate

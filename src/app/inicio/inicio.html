@@ -1,13 +1,28 @@
-<section class="hero" aria-labelledby="titulo">
+<section
+  class="hero"
+  aria-labelledby="titulo"
+  [style.--retraso-marcas]="tiempos.marcas + 'ms'"
+  [style.--retraso-bajada]="tiempos.bajada + 'ms'"
+>
   <div class="wrap hero-reticula">
-    <div class="hero-texto" data-intro>
+    <div class="hero-texto">
       <div class="antetitulo">
         <span class="label">{{ perfil.rol }}</span>
         <span class="label">{{ perfil.ubicacion }}</span>
       </div>
-      <h1 id="titulo">
-        Llevo software de la <mark>idea</mark> a <mark>producción</mark>.
-        <span class="segunda">Y me quedo a operarlo.</span>
+      <!-- Partido en palabras para que la entrada corra en CSS (inicio.ts e inicio.scss). Se lee
+           entero por aria-label, como lo dejaba SplitText. -->
+      <h1 id="titulo" [attr.aria-label]="titularLeido">
+        @for (linea of titular; track $index; let primera = $first) {
+          <span aria-hidden="true" [class.segunda]="!primera">
+            @for (p of linea; track p.orden) {
+              <span class="mascara"
+                ><span class="palabra" [style.--i]="p.orden"
+                  >@if (p.marca >= 0) {<mark [style.--m]="p.marca">{{ p.texto }}</mark>} @else {{{ p.texto }}}{{ p.tras }}</span
+                ></span
+              >&ngsp;}
+          </span>
+        }
       </h1>
       <p class="bajada">{{ perfil.bajada }}</p>
       <div class="acciones">
@@ -27,7 +42,7 @@
       </div>
       <p class="estado-vivo label">En producción hoy: AHDO y Conecta</p>
     </div>
-    <app-retrato class="hero-retrato" data-intro />
+    <app-retrato class="hero-retrato" />
   </div>
 </section>
 

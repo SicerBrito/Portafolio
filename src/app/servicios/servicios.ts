@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Mundo } from '../core/mundo';
@@ -30,6 +30,7 @@ const NODOS = SERVICIOS.map((s, i) => {
 })
 export class Servicios {
   private readonly correo = viewChild.required<ElementRef<HTMLElement>>('correo');
+  private readonly diagrama = viewChild.required<ElementRef<HTMLElement>>('diagrama');
 
   protected readonly perfil = PERFIL;
   protected readonly servicios = SERVICIOS;
@@ -39,6 +40,8 @@ export class Servicios {
   protected readonly condiciones = CONDICIONES;
   protected readonly datosContacto = DATOS_CONTACTO;
   protected readonly estadoCopia = signal('');
+  /** El flujo del diagrama se pausa fuera de la pantalla: corre igual cuando se ve. */
+  protected readonly diagramaQuieto = signal(false);
   protected readonly asunto = encodeURIComponent('Integración para mi empresa');
 
   constructor() {
@@ -48,6 +51,18 @@ export class Servicios {
       name: 'description',
       content:
         'Integraciones por precio cerrado: facturación electrónica DIAN con Siigo, pagos con Wompi, WhatsApp con la API oficial e IA para documentos. Las mismas que construí y opero en producción.',
+    });
+
+    // Animar el trazo repinta el SVG en cada cuadro aunque nadie lo esté viendo; fuera de la
+    // pantalla se pausa y retoma donde iba al volver.
+    const destruccion = inject(DestroyRef);
+    afterNextRender(() => {
+      const observador = new IntersectionObserver((entradas) => {
+        const ultima = entradas[entradas.length - 1];
+        if (ultima) this.diagramaQuieto.set(!ultima.isIntersecting);
+      });
+      observador.observe(this.diagrama().nativeElement);
+      destruccion.onDestroy(() => observador.disconnect());
     });
   }
 

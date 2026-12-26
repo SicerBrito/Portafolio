@@ -1,13 +1,22 @@
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
+import type { ClaseSplitText, Gsap } from '../core/gsap';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+/**
+ * GSAP no se importa aquí: llega por core/gsap.ts (cargarGsap y cargarSplitText), el mismo
+ * archivo y el mismo viaje de red que usa todo el sitio, y el anfitrión lo pasa ya registrado.
+ * Si este archivo importara 'gsap' por su cuenta, el empaquetador lo partiría en trozos
+ * compartidos y la portada pagaría un salto de red más antes de animar.
+ */
+let gsap: Gsap['gsap'];
+let ScrollTrigger: Gsap['ScrollTrigger'];
+let SplitText: ClaseSplitText;
 
 export interface OpcionesCoreografia {
   /** El elemento anfitrión de la portada: todo se busca y se limpia dentro de él. */
   raiz: HTMLElement;
   reducido: boolean;
+  /** GSAP con ScrollTrigger y SplitText registrados (de core/gsap.ts). */
+  gsap: Gsap;
+  SplitText: ClaseSplitText;
 }
 
 export interface CoreografiaInicio {
@@ -15,84 +24,147 @@ export interface CoreografiaInicio {
 }
 
 /**
- * Toda la animación de la portada en un solo lugar: la entrada del titular, la banda que
- * corre con la velocidad del scroll, los títulos que suben al aparecer, las cifras que
- * cuentan y la ficha que sigue al cursor sobre la lista de proyectos.
+ * La animación de la portada que depende del scroll y del cursor: la banda que corre con la
+ * velocidad del scroll, los títulos que suben al aparecer, las cifras que cuentan, los pasos del
+ * método y la ficha que sigue al cursor sobre la lista de proyectos. La entrada del titular no
+ * vive aquí: corre en CSS desde el primer pintado (inicio.scss).
+ *
+ * Las apariciones se repiten: al entrar bajando y al volver subiendo. Lo que ya se ve cuando
+ * esto arranca (GSAP llegó tarde en una red lenta) no se esconde: queda quieto y se anima la
+ * próxima vez que entre.
  *
  * Con movimiento reducido no se anima nada: el contenido queda quieto y completo.
  */
 export function crearCoreografia(op: OpcionesCoreografia): CoreografiaInicio {
   const { raiz } = op;
-  const html = document.documentElement;
+  if (op.reducido) return { destruir: () => undefined };
+  ({ gsap, ScrollTrigger } = op.gsap);
+  SplitText = op.SplitText;
+
+  let vivo = true;
   const limpiezas: Array<() => void> = [];
-
-  if (op.reducido) {
-    html.classList.remove('anima');
-    return { destruir: () => undefined };
-  }
-
-  // La entrada del titular solo corre en la primera carga: al volver desde un mundo, la
-  // transición de ventana ya hace de entrada.
-  const primeraCarga = html.classList.contains('anima');
+  const escenario = crearEscenario();
+  limpiezas.push(() => escenario.destruir());
 
   const contexto = gsap.context(() => {
-    if (primeraCarga) entradaHero(raiz);
-    titulosAlAparecer(raiz);
+    // Primero lo que mide (ScrollTrigger), después lo que escribe: así no se fuerzan layouts.
     limpiezas.push(bandaConInercia(raiz));
-    cifrasQueCuentan(raiz);
     progresoMetodo(raiz);
+    cifrasQueCuentan(raiz, escenario);
+    pasosDelMetodo(raiz, escenario);
     limpiezas.push(fichaFlotante(raiz));
   }, raiz);
+  limpiezas.push(titulosAlAcercarse(raiz, escenario, contexto));
 
-  // Las fuentes cambian la altura de las líneas: se recalcula cuando terminan de cargar.
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  // Las fuentes cambian la altura de las líneas: se recalcula cuando terminan de cargar. Si ya
+  // cargaron (lo normal cuando GSAP llega), las posiciones recién medidas sirven y no se
+  // repite la medición: cada refresh fuerza un layout de toda la página.
+  const fuentes = document.fonts;
+  if (fuentes && fuentes.status !== 'loaded') {
+    fuentes.ready.then(() => {
+      if (vivo) ScrollTrigger.refresh();
+    });
+  }
 
   return {
     destruir() {
+      vivo = false;
       limpiezas.forEach((f) => f());
       contexto.revert();
     },
   };
 }
 
-/* ---------- Entrada del titular ---------- */
+/* ---------- Apariciones que se repiten ---------- */
 
-function entradaHero(raiz: HTMLElement): void {
-  const titulo = raiz.querySelector<HTMLElement>('.hero h1');
-  if (!titulo) return;
-  const html = document.documentElement;
+/** Una entrada que se repite: se esconde donde no se ve y se reproduce al entrar. */
+interface Aparicion {
+  /** Deja el estado de antes de entrar. Solo se llama con el elemento fuera de la ventana. */
+  ocultar(): void;
+  /** Reproduce la entrada desde el estado oculto. */
+  reproducir(): void;
+}
 
-  SplitText.create(titulo, {
-    type: 'lines,words',
-    mask: 'lines',
-    autoSplit: true,
-    onSplit(self) {
-      holgura(self.masks);
-      const linea = gsap.timeline({ defaults: { ease: 'expo.out' } });
-      linea
-        .set('[data-intro]', { autoAlpha: 1 })
-        .from(self.words, { yPercent: 115, duration: 1.1, stagger: 0.045 })
-        .fromTo(
-          titulo.querySelectorAll('mark'),
-          { '--subrayado': 0 },
-          { '--subrayado': 1, duration: 0.9, stagger: 0.12 },
-          '-=0.55',
-        )
-        .from(
-          '.hero .antetitulo .label',
-          { autoAlpha: 0, x: -16, duration: 0.6, stagger: 0.08 },
-          0.15,
-        )
-        .from(
-          ['.hero .bajada', '.hero .acciones', '.hero .estado-vivo'],
-          { autoAlpha: 0, y: 24, duration: 0.8, stagger: 0.1 },
-          '-=0.7',
-        )
-        .from('.hero-retrato', { autoAlpha: 0, scale: 0.92, duration: 1.2 }, 0.2)
-        .add(() => html.classList.remove('anima'));
-      return linea;
-    },
+interface Escenario {
+  /**
+   * Registra una aparición. Corre al bajar cuando el borde superior de `disparador` cruza
+   * `inicio` (fracción de la altura de la ventana: 0.85 equivale a "top 85%") y al subir cuando
+   * reaparece por arriba. Se rearma cuando sale entero de la ventana, por arriba o por abajo.
+   */
+  agregar(disparador: Element, aparicion: Aparicion, inicio: number): void;
+  destruir(): void;
+}
+
+/**
+ * Con IntersectionObserver y no con ScrollTrigger: el navegador calcula los cruces fuera del
+ * scroll, sin medir posiciones ni recalcularlas al cambiar el tamaño de la página.
+ */
+function crearEscenario(): Escenario {
+  const estados = new Map<Element, { aparicion: Aparicion; armada: boolean }>();
+
+  // Se crea primero para que, en un mismo cuadro, su aviso llegue antes que el de las zonas.
+  const ventana = new IntersectionObserver((entradas) => {
+    for (const e of entradas) {
+      const s = estados.get(e.target);
+      if (!s || e.isIntersecting || s.armada) continue;
+      s.armada = true;
+      s.aparicion.ocultar();
+    }
   });
+
+  const zonas = new Map<number, IntersectionObserver>();
+  const zona = (inicio: number): IntersectionObserver => {
+    let io = zonas.get(inicio);
+    if (!io) {
+      io = new IntersectionObserver(
+        (entradas) => {
+          for (const e of entradas) {
+            const s = estados.get(e.target);
+            if (!s || !e.isIntersecting || !s.armada) continue;
+            s.armada = false;
+            s.aparicion.reproducir();
+          }
+        },
+        { rootMargin: `0px 0px ${-Math.round((1 - inicio) * 100)}% 0px` },
+      );
+      zonas.set(inicio, io);
+    }
+    return io;
+  };
+
+  return {
+    agregar(disparador, aparicion, inicio) {
+      // Empieza sin armar: si ya está a la vista no se esconde; si está fuera, la ventana lo
+      // esconde en su primer aviso y queda listo para entrar.
+      estados.set(disparador, { aparicion, armada: false });
+      ventana.observe(disparador);
+      zona(inicio).observe(disparador);
+    },
+    destruir() {
+      ventana.disconnect();
+      zonas.forEach((io) => io.disconnect());
+      estados.clear();
+    },
+  };
+}
+
+/**
+ * Una entrada con escalonado que se puede repetir. Se crea en pausa y sin pintar nada
+ * (immediateRender: false): lo que ya se ve cuando GSAP llega no se toca. Los dos extremos van
+ * explícitos (fromTo) y al ocultar se pinta el estado de partida en TODOS los elementos: con
+ * escalonado, volver a 0 solo regresa al primero y los demás quedarían a la vista hasta su turno
+ * (se verían un instante y luego saltarían a escondidos para entrar).
+ */
+function repetible(objetivos: Element[], desde: gsap.TweenVars, hasta: gsap.TweenVars): Aparicion {
+  // Copias: gsap.set y fromTo escriben en el objeto que reciben.
+  const animacion = gsap.fromTo(objetivos, { ...desde }, { ...hasta, paused: true, immediateRender: false });
+  return {
+    ocultar() {
+      animacion.pause(0);
+      gsap.set(objetivos, { ...desde });
+    },
+    reproducir: () => animacion.restart(),
+  };
 }
 
 /**
@@ -100,29 +172,105 @@ function entradaHero(raiz: HTMLElement): void {
  * de las mayúsculas (PRODUCCIÓN). Se les da aire por dentro y se compensa por fuera.
  */
 function holgura(mascaras: Element[]): void {
-  gsap.set(mascaras, { paddingBlock: '0.14em', marginBlock: '-0.14em' });
+  mascaras.forEach((mascara, i) => {
+    // Directo en el estilo y no con gsap.set: para pasar `em` a píxeles GSAP mide con un
+    // elemento temporal dentro del título, y como el título se parte al acercarse (a mitad del
+    // scroll), en el celular esa medición movía la página cientos de píxeles.
+    const estilo = (mascara as HTMLElement).style;
+    estilo.paddingBlock = '0.14em';
+    estilo.marginBlock = '-0.14em';
+    // Las máscaras son bloques: entre dos renglones sus márgenes negativos se colapsan y cuenta
+    // uno solo, no los dos. Sin esto cada renglón partido sumaba 0,14em y el título crecía al
+    // partirse (el texto de abajo saltaba y las posiciones de ScrollTrigger quedaban corridas).
+    if (i > 0) estilo.marginTop = '-0.28em';
+  });
 }
 
 /* ---------- Títulos de sección ---------- */
 
-function titulosAlAparecer(raiz: HTMLElement): void {
-  raiz.querySelectorAll<HTMLElement>('.titulo-seccion').forEach((titulo) => {
-    SplitText.create(titulo, {
-      type: 'lines,words',
-      mask: 'lines',
-      autoSplit: true,
-      onSplit(self) {
-        holgura(self.masks);
-        return gsap.from(self.words, {
-          yPercent: 110,
-          duration: 0.9,
-          ease: 'expo.out',
-          stagger: 0.035,
-          scrollTrigger: { trigger: titulo, start: 'top 85%', once: true },
-        });
-      },
-    });
+/** Cada título se parte cuando se acerca (media pantalla antes), no todos al arrancar. */
+function titulosAlAcercarse(raiz: HTMLElement, escenario: Escenario, contexto: gsap.Context): () => void {
+  const tweens = new Set<gsap.core.Tween>();
+  const cerca = new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        cerca.unobserve(e.target);
+        contexto.add(() => tituloQueSube(e.target as HTMLElement, escenario, tweens));
+      }
+    },
+    { rootMargin: '50% 0px' },
+  );
+  raiz.querySelectorAll('.titulo-seccion').forEach((t) => cerca.observe(t));
+  return () => {
+    cerca.disconnect();
+    tweens.forEach((t) => t.kill());
+    tweens.clear();
+  };
+}
+
+function tituloQueSube(titulo: HTMLElement, escenario: Escenario, tweens: Set<gsap.core.Tween>): void {
+  // 'inicial': se ve tal cual llegó del servidor; 'vista': ya entró. En ambos el texto está en su sitio.
+  let fase: 'inicial' | 'oculta' | 'jugando' | 'vista' = 'inicial';
+  let tween: gsap.core.Tween | null = null;
+  let palabras: Element[] = [];
+  // Las palabras escondidas bajo su máscara. Siempre un objeto nuevo: GSAP escribe en el que recibe.
+  const abajo = (): gsap.TweenVars => ({ yPercent: 110 });
+  // Todas abajo, no solo la primera (ver `repetible`).
+  const esconder = (): void => {
+    tween?.pause(0);
+    gsap.set(palabras, abajo());
+  };
+
+  SplitText.create(titulo, {
+    type: 'lines,words',
+    mask: 'lines',
+    autoSplit: true,
+    // Al volver a partir (cambian las fuentes o el ancho) la animación se rehace sobre las
+    // palabras nuevas y retoma el estado en que iba la anterior.
+    onSplit(self) {
+      holgura(self.masks);
+      const tiempo = tween?.time() ?? 0;
+      if (tween) {
+        tween.kill();
+        tweens.delete(tween);
+      }
+      palabras = self.words;
+      tween = gsap.fromTo(self.words, abajo(), {
+        yPercent: 0,
+        duration: 0.9,
+        ease: 'expo.out',
+        stagger: 0.035,
+        paused: true,
+        immediateRender: false,
+        onComplete: () => {
+          fase = 'vista';
+        },
+      });
+      tweens.add(tween);
+      if (fase === 'oculta') {
+        esconder();
+      } else if (fase === 'jugando') {
+        gsap.set(palabras, abajo());
+        tween.play(tiempo);
+      }
+    },
   });
+
+  escenario.agregar(
+    titulo,
+    {
+      ocultar() {
+        fase = 'oculta';
+        esconder();
+      },
+      reproducir() {
+        fase = 'jugando';
+        tween?.restart();
+      },
+    },
+    0.85,
+  );
 }
 
 /* ---------- Banda cinética ---------- */
@@ -183,35 +331,50 @@ function bandaConInercia(raiz: HTMLElement): () => void {
 
 /* ---------- Cifras ---------- */
 
-function cifrasQueCuentan(raiz: HTMLElement): void {
+/** Las tarjetas suben y cada número vuelve a contar desde cero cada vez que entra. */
+function cifrasQueCuentan(raiz: HTMLElement, escenario: Escenario): void {
   raiz.querySelectorAll<HTMLElement>('[data-contar]').forEach((el) => {
     const final = Number(el.dataset['contar']);
     const desde = Number(el.dataset['desde'] ?? 0);
     if (!Number.isFinite(final)) return;
     const estado = { n: desde };
-    el.textContent = String(desde);
-    gsap.to(estado, {
-      n: final,
-      duration: 1.8,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-      onUpdate: () => {
-        el.textContent = String(Math.round(estado.n));
+    const pintar = () => {
+      el.textContent = String(Math.round(estado.n));
+    };
+    const cuenta = gsap.fromTo(
+      estado,
+      { n: desde },
+      { n: final, duration: 1.8, ease: 'power3.out', paused: true, immediateRender: false, onUpdate: pintar },
+    );
+    escenario.agregar(
+      el,
+      {
+        ocultar() {
+          cuenta.pause(0);
+          estado.n = desde;
+          pintar();
+        },
+        reproducir: () => cuenta.restart(),
       },
-    });
+      0.88,
+    );
   });
 
-  gsap.from('.cifra', {
-    autoAlpha: 0,
-    y: 40,
-    duration: 0.9,
-    ease: 'expo.out',
-    stagger: 0.1,
-    scrollTrigger: { trigger: '.cifras', start: 'top 80%', once: true },
-  });
+  const seccion = raiz.querySelector('.cifras');
+  const tarjetas = gsap.utils.toArray<HTMLElement>('.cifra', raiz);
+  if (!seccion || !tarjetas.length) return;
+  escenario.agregar(
+    seccion,
+    repetible(
+      tarjetas,
+      { autoAlpha: 0, y: 40 },
+      { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.1 },
+    ),
+    0.8,
+  );
 }
 
-/* ---------- Método: la línea se llena con el scroll ---------- */
+/* ---------- Método: la línea se llena con el scroll y los pasos suben ---------- */
 
 function progresoMetodo(raiz: HTMLElement): void {
   const barra = raiz.querySelector('.flujo-progreso');
@@ -225,14 +388,21 @@ function progresoMetodo(raiz: HTMLElement): void {
       scrollTrigger: { trigger: '.flujo', start: 'top 80%', end: 'bottom 55%', scrub: 0.6 },
     },
   );
-  gsap.from('.flujo li', {
-    autoAlpha: 0,
-    y: 32,
-    duration: 0.8,
-    ease: 'expo.out',
-    stagger: 0.12,
-    scrollTrigger: { trigger: '.flujo', start: 'top 80%', once: true },
-  });
+}
+
+function pasosDelMetodo(raiz: HTMLElement, escenario: Escenario): void {
+  const flujo = raiz.querySelector('.flujo');
+  const pasos = gsap.utils.toArray<HTMLElement>('.flujo li', raiz);
+  if (!flujo || !pasos.length) return;
+  escenario.agregar(
+    flujo,
+    repetible(
+      pasos,
+      { autoAlpha: 0, y: 32 },
+      { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.12 },
+    ),
+    0.8,
+  );
 }
 
 /* ---------- Ficha que sigue al cursor ---------- */

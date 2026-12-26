@@ -88,11 +88,34 @@ h1 {
   letter-spacing: -0.005em;
   text-transform: uppercase;
 
-  /* El subrayado es un fondo cuyo ancho mide --subrayado: la entrada lo dibuja de 0 a 1. */
+  /* Cada palabra va en su máscara. Con un interlineado tan apretado la máscara se comería las
+     tildes de las mayúsculas (PRODUCCIÓN): se le da aire por dentro y se compensa por fuera,
+     así que el texto queda exactamente donde estaría sin partir. */
+  .mascara {
+    display: inline-block;
+    padding-block: 0.14em;
+    margin-block: -0.14em;
+  }
+
+  .palabra {
+    display: inline-block;
+  }
+
+  /* El subrayado va en el borde inferior de la caja de la letra, debajo de la línea base: la
+     entrada lo dibuja de izquierda a derecha escalándolo, sin repintar. */
   mark {
+    position: relative;
     color: inherit;
-    background: linear-gradient(var(--signal), var(--signal)) left bottom /
-      calc(var(--subrayado, 1) * 100%) 0.14em no-repeat;
+    background: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 0.14em;
+      background: var(--signal);
+      transform-origin: left center;
+    }
   }
 
   .segunda {
@@ -136,6 +159,88 @@ h1 {
 
   @media (max-width: 959px) {
     width: min(78vw, 380px);
+  }
+}
+
+/* ---------- Entrada del titular ----------
+   index.html pone .anima en la primera carga si no hay movimiento reducido. La entrada corre en
+   CSS desde el primer pintado, en el compositor: no espera al JS ni a GSAP, así que en una red
+   lenta también se ve y nunca muestra algo para esconderlo después. Los tiempos los calcula
+   inicio.ts con el número de palabras; inicio.ts quita .anima cuando todo terminó. */
+
+:host-context(.anima) {
+  h1 .mascara {
+    clip-path: inset(0 -0.3em);
+  }
+
+  h1 .palabra {
+    animation: subir-palabra 1.1s var(--ease-out) calc(var(--i, 0) * 45ms) both;
+  }
+
+  h1 mark::after {
+    animation: subrayar 0.9s var(--ease-out) calc(var(--retraso-marcas) + var(--m, 0) * 120ms) both;
+  }
+
+  .antetitulo .label {
+    animation: entrar-de-lado 0.6s var(--ease-out) 150ms both;
+
+    & + .label {
+      animation-delay: 230ms;
+    }
+  }
+
+  .bajada,
+  .acciones,
+  .estado-vivo {
+    animation: entrar-de-abajo 0.8s var(--ease-out) var(--retraso-bajada) both;
+  }
+
+  .acciones {
+    animation-delay: calc(var(--retraso-bajada) + 100ms);
+  }
+
+  .estado-vivo {
+    animation-delay: calc(var(--retraso-bajada) + 200ms);
+  }
+
+  .hero-retrato {
+    animation: entrar-retrato 1.2s var(--ease-out) 200ms both;
+  }
+}
+
+@keyframes subir-palabra {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+@keyframes subrayar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes entrar-de-lado {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes entrar-de-abajo {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes entrar-retrato {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.92);
   }
 }
 

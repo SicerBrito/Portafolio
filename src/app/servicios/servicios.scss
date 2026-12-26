@@ -121,6 +121,10 @@ h1 {
   animation: fluir 1.4s linear infinite;
 }
 
+.quieto .flujo {
+  animation-play-state: paused;
+}
+
 @keyframes fluir {
   to {
     stroke-dashoffset: -32;

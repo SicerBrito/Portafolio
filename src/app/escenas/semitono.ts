@@ -3,6 +3,10 @@
  * 1. Entrada: los puntos de un semitono llegan dispersos y arman la silueta.
  * 2. Revelado: la foto aparece nítida en duotono y los puntos se desvanecen.
  * 3. Lupa: donde pasa el puntero, la foto se abre y deja ver el semitono por dentro.
+ * La entrada y el revelado se repiten cada vez que el retrato vuelve a la pantalla, bajando o
+ * subiendo, con los puntos y la foto ya calculados: repetirla solo cuesta dibujar.
+ * La foto en duotono se calcula a ratos cortos, sin bloquear el hilo principal; si la entrada
+ * termina antes que ella, los puntos esperan armados y el revelado arranca cuando esté.
  * Independiente del framework: el anfitrión lo importa con import() solo en el navegador.
  */
 
@@ -20,6 +24,14 @@ export interface OpcionesSemitono {
   colores: () => ColoresSemitono;
   reducido: boolean;
   paso?: number; // separación de la retícula en px CSS; por defecto ≈ ancho/74, mínimo 4
+  /**
+   * El lienzo ya puede mostrarse en lugar de la foto de respaldo: una vez al pintar su primer
+   * cuadro en pantalla (`fuera` = false) y cada vez que el retrato sale de la pantalla, con el
+   * lienzo vacío esperando los puntos (`fuera` = true).
+   */
+  alListo?: (fuera: boolean) => void;
+  /** Una vez, cuando la foto en duotono terminó de revelarse y cubre del todo a la de respaldo. */
+  alRevelado?: () => void;
 }
 
 export interface EscenaSemitono {
@@ -77,23 +89,201 @@ function aRgb(color: string, ctx: CanvasRenderingContext2D): [number, number, nu
   return [d[0], d[1], d[2]];
 }
 
+/** Ms de trabajo por rato: deja pasar los cuadros y las interacciones entre uno y otro. */
+const PRESUPUESTO_RATO = 8;
+
+interface Planificador {
+  postTask(tarea: () => void, opciones: { priority: string; signal: AbortSignal }): Promise<unknown>;
+}
+
+/**
+ * Programa ratos de trabajo: con prioridad de fondo donde el navegador la ofrece (cede ante la
+ * hidratación, los cuadros y la entrada del visitante); si no, como tareas cortas.
+ */
+function crearRatos(): { siguiente(tarea: () => void): void; cancelar(): void } {
+  const planificador = (globalThis as { scheduler?: Partial<Planificador> }).scheduler;
+  if (typeof planificador?.postTask === 'function') {
+    const control = new AbortController();
+    const postTask = planificador.postTask.bind(planificador);
+    return {
+      siguiente: (tarea) =>
+        void postTask(tarea, { priority: 'background', signal: control.signal }).catch(() => undefined),
+      cancelar: () => control.abort(),
+    };
+  }
+  const canal = new MessageChannel();
+  let pendiente: (() => void) | null = null;
+  canal.port1.onmessage = () => {
+    const tarea = pendiente;
+    pendiente = null;
+    tarea?.();
+  };
+  return {
+    siguiente: (tarea) => {
+      pendiente = tarea;
+      canal.port2.postMessage(0);
+    },
+    cancelar: () => {
+      pendiente = null;
+      canal.port1.close();
+    },
+  };
+}
+
+/**
+ * Prepara la foto en duotono a w×h px reales, con niveles estirados y un enfoque suave. Hace
+ * exactamente el mismo cálculo que hacía de un tirón, partido por filas en ratos cortos, sobre
+ * un lienzo nuevo: el que se está mostrando sigue igual hasta que este termina.
+ */
+function prepararFotoEnRatos(
+  imagen: HTMLImageElement,
+  w: number,
+  h: number,
+  sombra: [number, number, number],
+  luz: [number, number, number],
+  alTerminar: (foto: HTMLCanvasElement) => void,
+): { cancelar(): void } {
+  const foto = document.createElement('canvas');
+  const fctx = foto.getContext('2d', { willReadFrequently: true });
+  const ratos = crearRatos();
+  if (!fctx) return { cancelar: () => undefined };
+
+  const [sr, sg, sb] = sombra;
+  const [lr, lg, lb] = luz;
+  const total = w * h;
+  let etapa = 0;
+  let fila = 0;
+  let datos: ImageData | null = null;
+  let px = new Uint8ClampedArray(0);
+  let lum = new Float32Array(0);
+  const histo = new Uint32Array(256);
+  let opacos = 0;
+  let bajo = 0;
+  let rango = 1;
+  // Enfoque suave (máscara de desenfoque 3×3) sobre la luminancia: la foto original es chica.
+  const CANTIDAD = 0.55;
+
+  /** Luminancia e histograma de la fila y. */
+  function luminancia(y: number): void {
+    for (let i = y * w, fin = i + w; i < fin; i++) {
+      const k = i * 4;
+      const l = (0.2126 * px[k] + 0.7152 * px[k + 1] + 0.0722 * px[k + 2]) / 255;
+      lum[i] = l;
+      if (px[k + 3] > 128) {
+        histo[Math.min(255, Math.floor(l * 256))]++;
+        opacos++;
+      }
+    }
+  }
+
+  /** Niveles: percentiles 1–99 % de la parte opaca (la persona, no el fondo recortado). */
+  function niveles(): void {
+    let acumulado = 0;
+    let altoL = 1;
+    let bajoListo = false;
+    for (let b = 0; b < 256; b++) {
+      acumulado += histo[b];
+      if (!bajoListo && acumulado > opacos * 0.01) {
+        bajo = b / 256;
+        bajoListo = true;
+      }
+      if (acumulado >= opacos * 0.99) {
+        altoL = (b + 1) / 256;
+        break;
+      }
+    }
+    rango = Math.max(0.15, altoL - bajo);
+  }
+
+  /** Enfoque y duotono de la fila y. */
+  function duotono(y: number): void {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      let l = lum[i];
+      if (x > 0 && y > 0 && x < w - 1 && y < h - 1) {
+        const promedio =
+          (lum[i - 1] + lum[i + 1] + lum[i - w] + lum[i + w] + lum[i - w - 1] + lum[i - w + 1] + lum[i + w - 1] + lum[i + w + 1]) / 8;
+        l = l + (l - promedio) * CANTIDAD;
+      }
+      const t = Math.pow(limitar((l - bajo) / rango, 0, 1), 0.92);
+      const k = i * 4;
+      px[k] = sr + (lr - sr) * t;
+      px[k + 1] = sg + (lg - sg) * t;
+      px[k + 2] = sb + (lb - sb) * t;
+    }
+  }
+
+  function rato(): void {
+    const fin = performance.now() + PRESUPUESTO_RATO;
+    try {
+      do {
+        if (etapa === 0) {
+          foto.width = w;
+          foto.height = h;
+          fctx!.imageSmoothingEnabled = true;
+          fctx!.imageSmoothingQuality = 'high';
+          fctx!.clearRect(0, 0, w, h);
+          fctx!.drawImage(imagen, 0, 0, w, h);
+          etapa = 1;
+        } else if (etapa === 1) {
+          datos = fctx!.getImageData(0, 0, w, h);
+          px = datos.data;
+          lum = new Float32Array(total);
+          etapa = 2;
+        } else if (etapa === 2) {
+          luminancia(fila++);
+          if (fila === h) {
+            niveles();
+            fila = 0;
+            etapa = 3;
+          }
+        } else if (etapa === 3) {
+          duotono(fila++);
+          if (fila === h) etapa = 4;
+        } else {
+          fctx!.putImageData(datos!, 0, 0);
+          lum = new Float32Array(0);
+          datos = null;
+          alTerminar(foto);
+          return;
+        }
+      } while (performance.now() < fin);
+    } catch {
+      // Lienzo contaminado o sin memoria: queda la foto de respaldo, no se reintenta.
+      return;
+    }
+    ratos.siguiente(rato);
+  }
+
+  ratos.siguiente(rato);
+  return {
+    cancelar() {
+      ratos.cancelar();
+      foto.width = 0;
+      foto.height = 0;
+    },
+  };
+}
+
+/** Sin lienzo 2D no hay efecto: el anfitrión lo recibe como error y deja la foto de respaldo. */
 export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
   const { lienzo, imagen, reducido } = op;
   const auxiliar = document.createElement('canvas');
-  const foto = document.createElement('canvas');
   const ctxLienzo = lienzo.getContext('2d');
   const ctxAuxiliar = auxiliar.getContext('2d', { willReadFrequently: true });
-  const ctxFoto = foto.getContext('2d', { willReadFrequently: true });
 
-  if (!ctxLienzo || !ctxAuxiliar || !ctxFoto) {
-    const nada = (): void => undefined;
-    return { apuntar: nada, inclinar: nada, refrescarColores: nada, destruir: nada };
-  }
+  if (!ctxLienzo || !ctxAuxiliar) throw new Error('Sin lienzo 2D');
   const ctx: CanvasRenderingContext2D = ctxLienzo;
   const actx: CanvasRenderingContext2D = ctxAuxiliar;
-  const fctx: CanvasRenderingContext2D = ctxFoto;
 
   let colores = op.colores();
+
+  // La foto en duotono: se calcula una vez por tamaño y colores, y se reutiliza en cada repetición.
+  let foto: HTMLCanvasElement | null = null;
+  let claveFoto = '';
+  let trabajoFoto: { cancelar(): void } | null = null;
+  let avisado = false;
+  let reveladoAvisado = false;
 
   let dpr = 1;
   let ancho = 0;
@@ -144,74 +334,58 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
     retraso = new Float32Array(cap);
   }
 
-  /** Prepara la foto en duotono a la resolución del lienzo, con niveles estirados y un enfoque suave. */
-  function prepararFoto(): void {
+  /**
+   * Pide la foto en duotono a la resolución del lienzo, si no la hay ya para este tamaño y estos
+   * colores. Se calcula a ratos; mientras tanto se sigue mostrando la anterior, si existe.
+   */
+  function programarFoto(): void {
     const w = Math.max(1, Math.round(dw * dpr));
     const h = Math.max(1, Math.round(dh * dpr));
-    foto.width = w;
-    foto.height = h;
-    fctx.imageSmoothingEnabled = true;
-    fctx.imageSmoothingQuality = 'high';
-    fctx.clearRect(0, 0, w, h);
-    fctx.drawImage(imagen, 0, 0, w, h);
-    let datos: ImageData;
-    try {
-      datos = fctx.getImageData(0, 0, w, h);
-    } catch {
-      return;
-    }
-    const px = datos.data;
-    const total = w * h;
-    const lum = new Float32Array(total);
-    const histo = new Uint32Array(256);
-    let opacos = 0;
-    for (let i = 0; i < total; i++) {
-      const k = i * 4;
-      const l = (0.2126 * px[k] + 0.7152 * px[k + 1] + 0.0722 * px[k + 2]) / 255;
-      lum[i] = l;
-      if (px[k + 3] > 128) {
-        histo[Math.min(255, Math.floor(l * 256))]++;
-        opacos++;
+    const clave = `${w}x${h}|${colores.sombra}|${colores.luz}`;
+    if (clave === claveFoto) return;
+    claveFoto = clave;
+    trabajoFoto?.cancelar();
+    trabajoFoto = prepararFotoEnRatos(imagen, w, h, aRgb(colores.sombra, actx), aRgb(colores.luz, actx), (lista) => {
+      trabajoFoto = null;
+      if (destruido) return;
+      if (foto) {
+        foto.width = 0;
+        foto.height = 0;
       }
-    }
-    // Niveles: percentiles 1–99 % de la parte opaca (la persona, no el fondo recortado).
-    let acumulado = 0;
-    let bajo = 0;
-    let altoL = 1;
-    let bajoListo = false;
-    for (let b = 0; b < 256; b++) {
-      acumulado += histo[b];
-      if (!bajoListo && acumulado > opacos * 0.01) {
-        bajo = b / 256;
-        bajoListo = true;
+      foto = lista;
+      animando = true;
+      if (reducido) {
+        pintarAhora();
+        avisarListo();
+      } else {
+        solicitar();
       }
-      if (acumulado >= opacos * 0.99) {
-        altoL = (b + 1) / 256;
-        break;
-      }
-    }
-    const rango = Math.max(0.15, altoL - bajo);
-    const [sr, sg, sb] = aRgb(colores.sombra, actx);
-    const [lr, lg, lb] = aRgb(colores.luz, actx);
-    // Enfoque suave (máscara de desenfoque 3×3) sobre la luminancia: la foto original es chica.
-    const CANTIDAD = 0.55;
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const i = y * w + x;
-        let l = lum[i];
-        if (x > 0 && y > 0 && x < w - 1 && y < h - 1) {
-          const promedio =
-            (lum[i - 1] + lum[i + 1] + lum[i - w] + lum[i + w] + lum[i - w - 1] + lum[i - w + 1] + lum[i + w - 1] + lum[i + w + 1]) / 8;
-          l = l + (l - promedio) * CANTIDAD;
-        }
-        const t = Math.pow(limitar((l - bajo) / rango, 0, 1), 0.92);
-        const k = i * 4;
-        px[k] = sr + (lr - sr) * t;
-        px[k + 1] = sg + (lg - sg) * t;
-        px[k + 2] = sb + (lb - sb) * t;
-      }
-    }
-    fctx.putImageData(datos, 0, 0);
+    });
+  }
+
+  /** Fuera de la pantalla se avisa cada vez (el anfitrión ya puede quitar la foto); dentro, una. */
+  function avisarListo(fuera = false): void {
+    if ((avisado && !fuera) || n === 0) return;
+    avisado = true;
+    op.alListo?.(fuera);
+  }
+
+  function avisarRevelado(): void {
+    if (reveladoAvisado || !foto || n === 0 || tRevelado < DURACION_REVELADO) return;
+    reveladoAvisado = true;
+    op.alRevelado?.();
+  }
+
+  /**
+   * Deja la entrada lista para repetirse: el lienzo queda vacío, como antes de que lleguen los
+   * puntos. Solo se llama con el retrato fuera de la pantalla, así que el cambio no se ve.
+   */
+  function rearmar(): void {
+    if (reducido || (tEntrada === 0 && tRevelado === 0)) return;
+    tEntrada = 0;
+    tRevelado = 0;
+    animando = true;
+    pintarAhora();
   }
 
   /** Reconstruye la retícula del semitono (solo al redimensionar o cambiar colores). */
@@ -306,7 +480,7 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
       // Un mínimo de punto para que pelo y ropa no desaparezcan del todo.
       radio[i] = radioMax * (0.18 + 0.82 * Math.pow(t, EXPONENTE));
     }
-    prepararFoto();
+    programarFoto();
   }
 
   function maquetar(w: number, h: number): void {
@@ -320,9 +494,12 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
 
   /** Avanza `dt` segundos y pinta. Devuelve si queda animación pendiente. */
   function fotograma(dt: number): boolean {
+    // El revelado espera a la foto: si la entrada termina antes, los puntos quedan armados.
     if (tEntrada < DURACION_ENTRADA) tEntrada = Math.min(DURACION_ENTRADA, tEntrada + dt);
-    else if (tRevelado < DURACION_REVELADO) tRevelado = Math.min(DURACION_REVELADO, tRevelado + dt);
+    else if (foto && tRevelado < DURACION_REVELADO) tRevelado = Math.min(DURACION_REVELADO, tRevelado + dt);
     const enEntrada = tEntrada < DURACION_ENTRADA;
+    // Mientras se espera la foto no hay nada que mover: el bucle para y la foto lo reanuda.
+    const porRevelar = foto !== null && tRevelado < DURACION_REVELADO;
     const p = tRevelado / DURACION_REVELADO;
     const revelado = p * p * (3 - 2 * p);
 
@@ -341,14 +518,14 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-    if (n === 0) return enEntrada || revelado < 1;
+    if (n === 0) return enEntrada || porRevelar;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const desX = inclX * INCLINACION_FOTO;
     const desY = inclY * INCLINACION_FOTO;
 
     // La foto nítida, con la lupa abierta donde está el puntero.
-    if (revelado > 0) {
+    if (revelado > 0 && foto) {
       ctx.globalAlpha = revelado;
       ctx.drawImage(foto, x0 + desX, y0 + desY, dw, dh);
       ctx.globalAlpha = 1;
@@ -365,7 +542,7 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
 
     // Los puntos: todos durante la entrada; después, solo dentro de la lupa.
     const visiblesFuera = 1 - revelado;
-    if (visiblesFuera <= 0.001 && lupa <= 0.01) return enEntrada || revelado < 1 || pendiente > UMBRAL_REPOSO;
+    if (visiblesFuera <= 0.001 && lupa <= 0.01) return enEntrada || porRevelar || pendiente > UMBRAL_REPOSO;
 
     const durPunto = DURACION_ENTRADA * (1 - FRACCION_RETRASO);
     const r2 = RADIO_LUPA * RADIO_LUPA;
@@ -401,7 +578,7 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
       ctx.arc(px, py, rr, 0, TAU);
     }
     ctx.fill();
-    return enEntrada || revelado < 1 || pendiente > UMBRAL_REPOSO;
+    return enEntrada || porRevelar || pendiente > UMBRAL_REPOSO;
   }
 
   function cuadro(t: number): void {
@@ -411,6 +588,8 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
     ultimoT = t;
     sucio = false;
     animando = fotograma(dt);
+    if (!reducido) avisarListo();
+    avisarRevelado();
     if (animando && !reducido) solicitar();
     else ultimoT = 0;
   }
@@ -435,6 +614,7 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
 
   function pintarAhora(): void {
     animando = fotograma(0);
+    avisarRevelado();
     if (animando && !reducido) solicitar();
   }
 
@@ -459,8 +639,17 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
     const entrada = entradas[entradas.length - 1];
     if (!entrada || destruido) return;
     enVista = entrada.isIntersecting;
-    if (enVista) reanudar();
-    else detener();
+    if (enVista) {
+      reanudar();
+    } else {
+      detener();
+      // Salió entero de la pantalla: al volver, bajando o subiendo, la entrada se repite.
+      rearmar();
+      // Fuera de la pantalla el lienzo ya puede reemplazar a la foto de respaldo (queda vacío,
+      // esperando los puntos): así la primera vez que el retrato entra también se arma desde
+      // cero, igual que las siguientes, y nadie ve el cambio.
+      if (!reducido) avisarListo(true);
+    }
   });
   io.observe(lienzo);
 
@@ -513,7 +702,7 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
     refrescarColores(): void {
       if (destruido) return;
       colores = op.colores();
-      prepararFoto();
+      programarFoto();
       if (rafId === 0) pintarAhora();
     },
 
@@ -524,10 +713,15 @@ export function crearSemitono(op: OpcionesSemitono): EscenaSemitono {
       ro.disconnect();
       io.disconnect();
       document.removeEventListener('visibilitychange', alCambiarVisibilidad);
+      trabajoFoto?.cancelar();
+      trabajoFoto = null;
       auxiliar.width = 0;
       auxiliar.height = 0;
-      foto.width = 0;
-      foto.height = 0;
+      if (foto) {
+        foto.width = 0;
+        foto.height = 0;
+        foto = null;
+      }
       n = 0;
       bx = by = radio = ox = oy = retraso = new Float32Array(0);
     },

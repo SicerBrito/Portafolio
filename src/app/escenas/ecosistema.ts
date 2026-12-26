@@ -467,6 +467,7 @@ export function crearEcosistema(op: OpcionesEcosistema): EscenaEcosistema {
   const ejeZ = new Vector3();
   const relativo = new Vector3();
   const proyectado = new Vector3();
+  let posicionadas = false;
   const enCarril = new Vector3();
   const matriz = new Matrix4();
   const puntero = new Vector2();
@@ -686,20 +687,32 @@ export function crearEcosistema(op: OpcionesEcosistema): EscenaEcosistema {
     entrada.progreso = limitar((ahora - entrada.inicio) / (DURACION_ENTRADA * 1000), entrada.progreso, 1);
   }
 
+  /** Solo avisa al anfitrión si alguna etiqueta se movió al menos una décima de píxel. */
   function posicionarEtiquetas(): void {
+    let cambio = false;
     for (let i = 0; i < naves.length; i++) {
       const nave = naves[i];
       const etiqueta = nave.etiqueta;
       proyectado.set(nave.nodo.x, nave.nodo.alto + nave.grupo.position.y, nave.nodo.z).project(camara);
       const x = (proyectado.x + 1) * 0.5 * anchoCss;
       const y = (1 - proyectado.y) * 0.5 * altoCss;
+      // z fuera de [-1, 1] = detrás de la cámara o fuera del volumen de vista.
+      const visible =
+        proyectado.z > -1 && proyectado.z < 1 && x >= 0 && x <= anchoCss && y >= 0 && y <= altoCss;
+      if (
+        !cambio &&
+        visible === etiqueta.visible &&
+        Math.abs(x - etiqueta.x) < 0.05 &&
+        Math.abs(y - etiqueta.y) < 0.05
+      )
+        continue;
+      cambio = true;
       etiqueta.x = x;
       etiqueta.y = y;
-      // z fuera de [-1, 1] = detrás de la cámara o fuera del volumen de vista.
-      etiqueta.visible =
-        proyectado.z > -1 && proyectado.z < 1 && x >= 0 && x <= anchoCss && y >= 0 && y <= altoCss;
+      etiqueta.visible = visible;
     }
-    op.alPosicionar(posiciones);
+    if (cambio || !posicionadas) op.alPosicionar(posiciones);
+    posicionadas = true;
   }
 
   function dibujar(): void {
@@ -912,6 +925,9 @@ export function crearEcosistema(op: OpcionesEcosistema): EscenaEcosistema {
       desechables.length = 0;
       escena.clear();
       renderer.dispose();
+      // Suelta el contexto WebGL ya, sin esperar al recolector: ir y volver entre la portada y los
+      // mundos dejaba un contexto vivo por visita, y el navegador limita cuántos hay.
+      renderer.forceContextLoss();
     },
   };
 }

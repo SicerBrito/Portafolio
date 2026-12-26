@@ -15,6 +15,15 @@ interface EventoOrientacionConPermiso {
 const acotar = (v: number) => Math.max(-1, Math.min(1, v));
 
 /**
+ * Zona muerta del giroscopio: 0,005 de la escala -1..1 (donde 1 son 30°), o sea unos 0,15°.
+ * Con el celular quieto, el ruido del sensor (60 lecturas por segundo) supera el umbral de las
+ * escenas y las hacía redibujar sin parar. Se compara contra el último valor ACEPTADO, no contra
+ * la lectura anterior: un giro lento se va sumando y pasa entero, sin filtro ni retraso. Lo que se
+ * pierde queda por debajo de un píxel en todo lo que se inclina.
+ */
+const ZONA_MUERTA = 0.005;
+
+/**
  * Una sola fuente de inclinación para todo el sitio, en -1..1.
  * En el celular sale del giroscopio; en escritorio, de la posición del mouse.
  */
@@ -25,6 +34,8 @@ export class Orientacion {
 
   private pendiente: Inclinacion | null = null;
   private cuadro = 0;
+  /** Última lectura del giroscopio que superó la zona muerta. */
+  private aceptada: Inclinacion = { x: 0, y: 0 };
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
@@ -71,7 +82,15 @@ export class Orientacion {
       (e) => {
         if (e.gamma === null || e.beta === null) return;
         // El celular en la mano suele ir inclinado unos 45° hacia el usuario.
-        this.programar({ x: acotar(e.gamma / 30), y: acotar((e.beta - 45) / 30) });
+        const valor = { x: acotar(e.gamma / 30), y: acotar((e.beta - 45) / 30) };
+        if (
+          Math.abs(valor.x - this.aceptada.x) < ZONA_MUERTA &&
+          Math.abs(valor.y - this.aceptada.y) < ZONA_MUERTA
+        ) {
+          return;
+        }
+        this.aceptada = valor;
+        this.programar(valor);
       },
       { passive: true },
     );
